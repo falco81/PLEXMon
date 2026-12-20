@@ -58,7 +58,7 @@ from urllib.parse import parse_qs, urlparse
 
 import sqlite3
 
-__version__ = '2.12.1'
+__version__ = '2.13.0'
 # The oldest version this one may go back to (as otp's DOWNGRADE_FLOOR).
 DOWNGRADE_FLOOR = '2.0.0'
 
@@ -220,6 +220,7 @@ DEFAULTS = {
     'notify_ntfy': 0, 'notify_ntfy_url': '', 'notify_ntfy_token': '',
     'notify_on_disks': 1, 'notify_on_plex': 1, 'notify_on_backup': 1, 'notify_on_integrity': 1,
     'notify_on_cert': 1, 'notify_on_newfiles': 1, 'notify_on_update': 1,
+    'notify_on_network': 1, 'bond_watch_min': 10,
     'proxy_notify': 0,
     # --- Plex Media Server watched, Insights (2.12.0) ------------------------------------
     'plex_watch': 'notify', 'plex_watch_min': 5, 'plex_update_check': 1,
@@ -272,6 +273,7 @@ TUNABLE = {
     'notify_on_disks': (0, 1), 'notify_on_plex': (0, 1), 'notify_on_backup': (0, 1),
     'notify_on_integrity': (0, 1), 'notify_on_cert': (0, 1), 'notify_on_newfiles': (0, 1),
     'notify_on_update': (0, 1), 'proxy_notify': (0, 1),
+    'notify_on_network': (0, 1), 'bond_watch_min': (1, 1440),
     'plex_watch': ('notify', 'restart', 'off'), 'plex_watch_min': (2, 60),
     'plex_update_check': (0, 1), 'ins_newfiles': (0, 1),
     'ix_auto': (0, 1), 'ix_auto_every': ('daily', 'weekly'),
@@ -434,6 +436,8 @@ NAMES = {
     'notify_on_cert': 'Certificates: a renewal failed, one runs out',
     'notify_on_newfiles': 'A new file that does not read right',
     'notify_on_update': 'A new version of Plex Media Server',
+    'notify_on_network': 'The network: a card of the bond down, over to the backup and back',
+    'bond_watch_min': '...on the backup card longer than (min)',
     'proxy_notify': 'Notifications (Telegram, ntfy)',
     'plex_watch': 'When Plex Media Server stops answering',
     'plex_watch_min': '...for this long (min)',
@@ -481,6 +485,13 @@ SAYS = {
                        'when all is well again.',
     'notify_on_plex': 'After the time set under Insights → Plex server.',
     'notify_on_integrity': 'Only when the look on a schedule finds more than the last one.',
+    'notify_on_network': 'A bond of two network cards (active-backup), read from '
+                         '<code>/proc/net/bonding</code> once a minute: the network gone over to '
+                         'the backup card and back, a card down or unplugged, its link lost in '
+                         'between, a card slower than it was. Nothing of the network is changed. '
+                         'Insights → Network shows it.',
+    'bond_watch_min': 'One more message when the network has stayed on the backup card this '
+                      'long.',
     'plex_watch': 'Plex runs, but its own address does not answer. <i>Restarted</i>: once in '
                   'half an hour at most, never in maintenance, never while plexmon itself has '
                   'stopped Plex or puts its database back.',
@@ -707,7 +718,8 @@ PANES = {
                'notify_telegram', 'notify_tg_token', 'notify_tg_chat',
                'notify_ntfy', 'notify_ntfy_url', 'notify_ntfy_token'],
     'notifyon': ['notify_on_disks', 'notify_on_plex', 'notify_on_backup', 'notify_on_integrity',
-                 'notify_on_cert', 'notify_on_newfiles', 'notify_on_update'],
+                 'notify_on_cert', 'notify_on_newfiles', 'notify_on_update',
+                 'notify_on_network', 'bond_watch_min'],
     'plexwatch': ['plex_watch', 'plex_watch_min', 'plex_update_check', 'ins_newfiles',
                   'ins_sub_langs', 'ins_audio_langs'],
     'ixauto': ['ix_auto', 'ix_auto_every', 'ix_auto_day', 'ix_auto_at', 'ix_auto_mode',
@@ -725,7 +737,7 @@ ONLY_WHEN = {
     'notify_to': ['notify_email', '1'], 'notify_tg_token': ['notify_telegram', '1'],
     'notify_tg_chat': ['notify_telegram', '1'], 'notify_ntfy_url': ['notify_ntfy', '1'],
     'notify_ntfy_token': ['notify_ntfy', '1'],
-    'plex_watch_min': ['plex_watch', 'off-not'],
+    'plex_watch_min': ['plex_watch', 'off-not'], 'bond_watch_min': ['notify_on_network', '1'],
     'ix_auto_every': ['ix_auto', '1'], 'ix_auto_day': ['ix_auto_every', 'weekly'],
     'ix_auto_at': ['ix_auto', '1'], 'ix_auto_mode': ['ix_auto', '1'],
     'ix_auto_optimize': ['ix_auto', '1'],
@@ -6907,6 +6919,15 @@ def load_detail(disk_state=None):
             sp = _read_first(os.path.join(LOAD_SYS, 'class/net', name, 'speed'))
             one = {'name': name, 'state': _read_first(os.path.join(LOAD_SYS, 'class/net', name, 'operstate')),
                    'speed': int(sp) if sp.lstrip('-').isdigit() and int(sp) > 0 else None, 'rx_all': rx, 'tx_all': tx}
+            if os.path.isdir(os.path.join(LOAD_SYS, 'class/net', name, 'bonding')):
+                try:
+                    b = NX.bond_read().get(name)
+                except Exception:                       # noqa: BLE001
+                    b = None
+                if b:
+                    one['bond'] = {'active': b['active'], 'primary': b['primary'],
+                                   'cards': [{'name': x['name'], 'up': x['up'], 'speed': x['speed']}
+                                             for x in b['slaves']]}
             if dt and name in was.get('nics', {}):
                 one['rx'] = max(0, round((rx - was['nics'][name][0]) / dt))
                 one['tx'] = max(0, round((tx - was['nics'][name][1]) / dt))
@@ -10418,6 +10439,8 @@ def _insights(h):
             return NX.health_view(st)
         if part == 'newfiles':
             return NX.newfiles_view(st)
+        if part == 'network':
+            return NX.network_view(st)
         return NX.view(st)
     except ValueError as e:
         raise ApiError(400, str(e))

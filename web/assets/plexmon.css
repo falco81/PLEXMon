@@ -4029,3 +4029,61 @@ body.app-shell #pane-mailq > .card.held{flex:1 1 auto;min-height:320px;max-heigh
 .nx-list>.nx-row{padding:8px 13px}
 .nx-list .ix-file{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
 @media (max-width:760px){.nx-lrow{grid-template-columns:1fr !important}}
+
+/* ---- Insights → Network: the bond (2.13.0) ---------------------------------------------- */
+.nx-bond-hero.ok{background:radial-gradient(120% 160% at 0% 0%,rgba(63,185,80,.12),transparent 55%),var(--panel)}
+.nx-bond-hero.warn{background:radial-gradient(120% 160% at 0% 0%,rgba(210,153,34,.14),transparent 55%),var(--panel);border-color:rgba(210,153,34,.4)}
+.nx-bond-hero.crit{background:radial-gradient(120% 160% at 0% 0%,rgba(248,81,73,.16),transparent 55%),var(--panel);border-color:rgba(248,81,73,.45)}
+.nx-bond-title{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.nx-bond-title h2{margin:0;font-size:22px}
+.nx-bond-dia{display:flex;flex-direction:column;align-items:center;padding:22px 24px 24px}
+.nx-bond-top{display:flex;gap:12px;align-items:center;padding:12px 20px;border-radius:14px;border:1px solid var(--line);background:var(--panel2);
+  min-width:240px;justify-content:center;position:relative;z-index:1}
+.nx-bond-top>div{display:flex;flex-direction:column}
+.nx-bond-top b{font-size:16px}
+.nx-bond-top.ok{border-color:rgba(63,185,80,.55);box-shadow:0 0 0 4px rgba(63,185,80,.08)} .nx-bond-top.ok>.ix-ic{color:var(--ok)}
+.nx-bond-top.warn{border-color:rgba(210,153,34,.55)} .nx-bond-top.warn>.ix-ic{color:var(--warn)}
+.nx-bond-top.crit{border-color:rgba(248,81,73,.6)} .nx-bond-top.crit>.ix-ic{color:var(--crit)}
+.nx-bond-cards{display:grid;gap:22px;width:100%;max-width:880px;position:relative}
+/* the bar the wires hang from */
+.nx-bond-cards::before{content:'';position:absolute;top:0;left:25%;right:25%;height:2px;background:var(--line)}
+.nx-bond-cards:has(> .nx-bond-col:only-child)::before{display:none}
+.nx-bond-col{display:flex;flex-direction:column;align-items:center;min-width:0}
+.nx-wire{width:2px;height:34px;background:var(--line);position:relative}
+.nx-bond-cards::after{content:'';position:absolute;top:-22px;left:50%;width:2px;height:24px;background:var(--line)}
+.nx-wire.on{width:3px;background:repeating-linear-gradient(180deg,var(--ok) 0 6px,rgba(63,185,80,.25) 6px 12px);
+  background-size:100% 24px;animation:nxwire 1s linear infinite;box-shadow:0 0 10px rgba(63,185,80,.5)}
+@keyframes nxwire{to{background-position:0 24px}}
+.nx-nic{width:100%;border:1px solid var(--line);border-radius:14px;background:var(--panel2);padding:14px 16px;display:flex;flex-direction:column;gap:8px;
+  border-top:3px solid var(--tx-mut);transition:border-color .3s}
+.nx-nic.st-on{border-color:rgba(63,185,80,.5);border-top-color:var(--ok);background:linear-gradient(180deg,rgba(63,185,80,.08),transparent 60%),var(--panel2)}
+.nx-nic.st-ready{border-top-color:var(--info)}
+.nx-nic.st-down,.nx-nic.st-gone{border-top-color:var(--crit);background:linear-gradient(180deg,var(--crit-bg),transparent 60%),var(--panel2)}
+.nx-nic.st-gone{border-style:dashed;opacity:.85}
+.nx-nic-h{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.nx-nic-h b{font-size:15px}
+.nx-nic-h .tag{margin-left:auto}
+.nx-nic.st-on .nx-nic-h>.ix-ic{color:var(--ok)} .nx-nic.st-ready .nx-nic-h>.ix-ic{color:var(--info)}
+.nx-nic.st-down .nx-nic-h>.ix-ic,.nx-nic.st-gone .nx-nic-h>.ix-ic{color:var(--crit)}
+.nx-nic-state{font-size:13px;font-weight:600}
+.nx-nic-state.ok{color:var(--ok)} .nx-nic-state.info{color:var(--info)} .nx-nic-state.crit{color:var(--crit)}
+.nx-nic-speed{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+.nx-nic-speed b{font-size:26px;font-weight:760;font-variant-numeric:tabular-nums}
+.nx-nic-meta{display:flex;gap:10px;flex-wrap:wrap;font-size:11.5px;color:var(--tx-dim)}
+.nx-nic-fails{display:flex;gap:6px;font-size:12px;color:var(--tx-dim)}
+.nx-nic-fails.warnt{color:var(--warn)}
+.nx-nic.small{padding:10px 12px;border-top-width:1px;gap:4px}
+.nx-nic.small.st-on{border-left:3px solid var(--ok)}
+.nx-niclist{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px}
+.nx-kv{display:grid;grid-template-columns:auto 1fr;gap:7px 18px;font-size:13px}
+.nx-kv b{font-weight:600}
+.nx-watch{margin:0;padding-left:18px;font-size:13px;color:var(--tx-dim);display:flex;flex-direction:column;gap:3px}
+.nx-klog{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:12px;background:#0b0f15;padding:6px 0}
+.nx-kline{display:grid;grid-template-columns:150px 1fr;gap:12px;padding:3px 12px;font-size:11.5px;line-height:1.5}
+.nx-kline-at{color:var(--tx-mut);font-variant-numeric:tabular-nums}
+.nx-kline .mono{overflow-wrap:anywhere;color:var(--tx-dim)}
+.nx-kline .bad{color:var(--crit)} .nx-kline .good{color:var(--ok)}
+@media (max-width:640px){.nx-bond-cards{grid-template-columns:1fr !important}.nx-bond-cards::before,.nx-bond-cards::after{display:none}.nx-wire{height:14px}.nx-kline{grid-template-columns:1fr}}
+.hp-bond{display:flex;gap:6px;flex-wrap:wrap;font-size:11px;margin-top:2px}
+.hp-bond span{padding:1px 7px;border-radius:99px;background:var(--panel2);color:var(--tx-dim)}
+.hp-bond span.on{background:var(--ok-bg);color:var(--ok)} .hp-bond span.down{background:var(--crit-bg);color:var(--crit)}

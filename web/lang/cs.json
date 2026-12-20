@@ -13023,6 +13023,298 @@
   "xs2004": {
    "source": "Find a film…",
    "text": "Hledat film…"
+  },
+  "xs2005": {
+   "source": "The network cards - a bond of two of them: which one carries the network, the other ready, what happened.",
+   "text": "Síťové karty - bond dvou z nich: která nese síť, druhá připravená, co se stalo."
+  },
+  "xs2006": {
+   "source": "No bond on this machine",
+   "text": "Na tomto stroji není bond"
+  },
+  "xs2007": {
+   "source": "Two network cards joined into one (bonding, active-backup) are watched here: which one carries the network, the other ready behind it, and a message when it goes over to the backup. This machine has none - its cards are below.",
+   "text": "Tady se hlídají dvě síťové karty spojené do jedné (bonding, active-backup): která nese síť, druhá připravená za ní, a zpráva, když síť přejde na zálohu. Tento stroj žádný bond nemá - jeho karty jsou níže."
+  },
+  "xs2008": {
+   "source": "No card carries the network",
+   "text": "Síť nenese žádná karta"
+  },
+  "xs2009": {
+   "source": "On the backup card",
+   "text": "Na záložní kartě"
+  },
+  "xs2010": {
+   "source": "On the preferred card - the backup is not ready",
+   "text": "Na preferované kartě - záloha není připravená"
+  },
+  "xs2011": {
+   "source": "Both cards ready - one slower than it was",
+   "text": "Obě karty připravené - jedna je pomalejší, než bývala"
+  },
+  "xs2012": {
+   "source": "On the preferred card, the backup ready",
+   "text": "Na preferované kartě, záloha připravená"
+  },
+  "xs2013": {
+   "source": "Carried by",
+   "text": "Nese ji"
+  },
+  "xs2014": {
+   "source": "Speed",
+   "text": "Rychlost"
+  },
+  "xs2015": {
+   "source": "MAC",
+   "text": "MAC"
+  },
+  "xs2016": {
+   "source": "just now",
+   "text": "právě teď"
+  },
+  "xs2017": {
+   "source": "Not there - unplugged?",
+   "text": "Není tam - odpojená?"
+  },
+  "xs2018": {
+   "source": "No link",
+   "text": "Bez linky"
+  },
+  "xs2019": {
+   "source": "Carries the network",
+   "text": "Nese síť"
+  },
+  "xs2020": {
+   "source": "Ready, standing by",
+   "text": "Připravená, čeká"
+  },
+  "xs2021": {
+   "source": "preferred",
+   "text": "preferovaná"
+  },
+  "xs2022": {
+   "source": "backup",
+   "text": "záloha"
+  },
+  "xs2023": {
+   "source": "it ran at",
+   "text": "běžela na"
+  },
+  "xs2024": {
+   "source": "USB",
+   "text": "USB"
+  },
+  "xs2025": {
+   "source": "onboard",
+   "text": "na desce"
+  },
+  "xs2026": {
+   "source": "Links lost since the start:",
+   "text": "Ztráty linky od startu:"
+  },
+  "xs2027": {
+   "source": "How it is set",
+   "text": "Jak je nastavený"
+  },
+  "xs2028": {
+   "source": "Preferred card",
+   "text": "Preferovaná karta"
+  },
+  "xs2029": {
+   "source": "none - it stays where it is",
+   "text": "žádná - zůstane, kde je"
+  },
+  "xs2030": {
+   "source": "Back to the preferred one",
+   "text": "Návrat na preferovanou"
+  },
+  "xs2031": {
+   "source": "as soon as it is ready",
+   "text": "hned, jak je připravená"
+  },
+  "xs2032": {
+   "source": "only when it is faster",
+   "text": "jen když je rychlejší"
+  },
+  "xs2033": {
+   "source": "only when the other one fails",
+   "text": "jen když ta druhá selže"
+  },
+  "xs2034": {
+   "source": "Link looked at every",
+   "text": "Linka se kontroluje každých"
+  },
+  "xs2035": {
+   "source": "A card back is used after",
+   "text": "Vrácená karta se použije po"
+  },
+  "xs2036": {
+   "source": "A card lost is left after",
+   "text": "Ztracená karta se opustí po"
+  },
+  "xs2037": {
+   "source": "Read from /proc/net/bonding - plexmon only reads; the bond is set with nmcli.",
+   "text": "Čteno z /proc/net/bonding - plexmon jen čte; bond se nastavuje přes nmcli."
+  },
+  "xs2038": {
+   "source": "Watched by plexmon",
+   "text": "Hlídá plexmon"
+  },
+  "xs2039": {
+   "source": "Events only - no message is sent",
+   "text": "Jen události - žádná zpráva se neposílá"
+  },
+  "xs2040": {
+   "source": "Events only - no way of sending is set up",
+   "text": "Jen události - není nastavený žádný způsob odesílání"
+  },
+  "xs2041": {
+   "source": "the network going over to the backup card, and back",
+   "text": "přechod sítě na záložní kartu a zpět"
+  },
+  "xs2042": {
+   "source": "a card down or unplugged - no backup then",
+   "text": "karta bez linky nebo odpojená - pak není záloha"
+  },
+  "xs2043": {
+   "source": "a link lost and back between two looks",
+   "text": "linka ztracená a zpět mezi dvěma kontrolami"
+  },
+  "xs2044": {
+   "source": "a card slower than it was (a cable, a port, a USB port)",
+   "text": "karta pomalejší, než bývala (kabel, port switche, USB port)"
+  },
+  "xs2045": {
+   "source": "the network still on the backup card after the time set",
+   "text": "síť po nastavené době stále na záložní kartě"
+  },
+  "xs2046": {
+   "source": "Looked at once a minute.",
+   "text": "Kontroluje se jednou za minutu."
+  },
+  "xs2047": {
+   "source": "On the backup longer than",
+   "text": "Na záloze déle než"
+  },
+  "xs2048": {
+   "source": "Settings → Notifications",
+   "text": "Nastavení → Upozornění"
+  },
+  "xs2049": {
+   "source": "Nothing yet - plexmon writes down here what changes from now on.",
+   "text": "Zatím nic - plexmon sem od teď zapisuje, co se změní."
+  },
+  "xs2050": {
+   "source": "The kernel's own lines",
+   "text": "Vlastní řádky jádra"
+  },
+  "xs2051": {
+   "source": "journalctl -k, the last 30 days - the bond and its cards, newest first.",
+   "text": "journalctl -k, posledních 30 dní - bond a jeho karty, nejnovější nahoře."
+  },
+  "xs2052": {
+   "source": "The other cards",
+   "text": "Ostatní karty"
+  },
+  "xs2053": {
+   "source": "carries the network",
+   "text": "nese síť"
+  },
+  "xs2054": {
+   "source": "ready, standing by",
+   "text": "připravená, čeká"
+  },
+  "xs2055": {
+   "source": "no link",
+   "text": "bez linky"
+  },
+  "xs2056": {
+   "source": "The network: a card of the bond down, over to the backup and back",
+   "text": "Síť: karta bondu bez linky, přechod na zálohu a zpět"
+  },
+  "xs2057": {
+   "source": "...on the backup card longer than (min)",
+   "text": "...na záložní kartě déle než (min)"
+  },
+  "xs2058": {
+   "source": "The network (bond)",
+   "text": "Síť (bond)"
+  },
+  "xs2059": {
+   "source": "no card carries the network any more",
+   "text": "síť už nenese žádná karta"
+  },
+  "xs2060": {
+   "source": "the bond is not there any more",
+   "text": "bond už tu není"
+  },
+  "xs2061": {
+   "source": "this node’s own - every node of the cluster has one of its own; the others’ are under the box, and all of them in Settings → High availability",
+   "text": "vlastní nastavení tohoto uzlu – každý uzel clusteru má své; ostatních jsou pod polem a všechny v Nastavení → Vysoká dostupnost"
+  },
+  "xs2062": {
+   "source": "{0} had no {1} title at all and are left alone.",
+   "text": "{0} vůbec nemá název ({1}) a zůstává beze změny."
+  },
+  "xs2063": {
+   "source": "Not a new match: the item stays on its entry, so watched state, positions and the tracks stay. The title, the episode titles and the summary come again in {0} - a locked title is unlocked first.",
+   "text": "Žádné nové spárování: položka zůstane na své položce, takže zhlédnutí, pozice a stopy zůstanou. Název, názvy epizod a popis přijdou znovu v jazyce {0} - zamčený název se nejprve odemkne."
+  },
+  "xs2064": {
+   "source": "Matched again to the very entry it has now (the same guid), with metadata in {0}. Only where the agent has that entry; an item without one is left as it is.",
+   "text": "Znovu spárováno na tutéž položku, kterou má teď (stejné guid), s metadaty v jazyce {0}. Jen tam, kde agent tu položku má; položka bez ní zůstane, jak je."
+  },
+  "xs2065": {
+   "source": "Notifications by Telegram and ntfy. E-mail goes straight to its SMTP server.",
+   "text": "Upozornění přes Telegram a ntfy. E-mail jde rovnou na svůj SMTP server."
+  },
+  "xs2066": {
+   "source": "A message to a mailbox through an SMTP server - your provider’s, or Gmail with an app password.",
+   "text": "Zpráva do schránky přes SMTP server - vašeho poskytovatele, nebo Gmail s heslem aplikace."
+  },
+  "xs2067": {
+   "source": "Empty: the user name.",
+   "text": "Prázdné: uživatelské jméno."
+  },
+  "xs2068": {
+   "source": "One address, or more separated by commas.",
+   "text": "Jedna adresa, nebo víc oddělených čárkami."
+  },
+  "xs2069": {
+   "source": "Kept sealed.",
+   "text": "Uloženo zapečetěné."
+  },
+  "xs2070": {
+   "source": "A push to the ntfy app on a phone - ntfy.sh or a server of your own.",
+   "text": "Push do aplikace ntfy v telefonu - ntfy.sh nebo vlastní server."
+  },
+  "xs2071": {
+   "source": "Where the server asks for one. Kept sealed.",
+   "text": "Kde ho server vyžaduje. Uloženo zapečetěné."
+  },
+  "xs2072": {
+   "source": "What the dashboard warns of: a message when something new comes, one when all is well again.",
+   "text": "Před čím varuje dashboard: zpráva, když přijde něco nového, a jedna, když je zase vše v pořádku."
+  },
+  "xs2073": {
+   "source": "After the time set under Insights → Plex server.",
+   "text": "Po době nastavené v Přehledy → Plex server."
+  },
+  "xs2074": {
+   "source": "Only when the look on a schedule finds more than the last one.",
+   "text": "Jen když kontrola podle plánu najde víc než ta minulá."
+  },
+  "xs2075": {
+   "source": "Each minute is asked once; a short hiccup is never taken for a hang.",
+   "text": "Každou minutu jeden dotaz; krátký výpadek se nikdy nebere jako zaseknutí."
+  },
+  "xs2076": {
+   "source": "Plex’s own Optimize, a checked copy of its database before it - at the time above.",
+   "text": "Vlastní Optimalizace Plexu, před ní ověřená kopie jeho databáze - v čase výše."
+  },
+  "xs2077": {
+   "source": "One more message when the network has stayed on the backup card this long.",
+   "text": "Ještě jedna zpráva, když síť zůstane na záložní kartě takhle dlouho."
   }
  },
  "patterns": {
@@ -16097,6 +16389,66 @@
   "xp0385": {
    "source": "{0}: {1} given back",
    "text": "{0}: uvolněno {1}"
+  },
+  "xp0386": {
+   "source": "A message by {0}",
+   "text": "Zpráva přes {0}"
+  },
+  "xp0387": {
+   "source": "{0} min",
+   "text": "{0} min"
+  },
+  "xp0388": {
+   "source": "went over to {0} - {1}: its link is down",
+   "text": "přešla na {0} - {1}: nemá linku"
+  },
+  "xp0389": {
+   "source": "went over to {0} - {1}: it is gone (unplugged?)",
+   "text": "přešla na {0} - {1}: zmizela (odpojená?)"
+  },
+  "xp0390": {
+   "source": "back on {0} after {1} min",
+   "text": "zpět na {0} po {1} min"
+  },
+  "xp0391": {
+   "source": "back on {0}",
+   "text": "zpět na {0}"
+  },
+  "xp0392": {
+   "source": "carried by {0} again",
+   "text": "opět ji nese {0}"
+  },
+  "xp0393": {
+   "source": "{0} is gone from it (unplugged, or another name?) - no backup now",
+   "text": "{0} z něj zmizela (odpojená, nebo jiný název?) - teď bez zálohy"
+  },
+  "xp0394": {
+   "source": "{0} is gone from it (unplugged, or another name?)",
+   "text": "{0} z něj zmizela (odpojená, nebo jiný název?)"
+  },
+  "xp0395": {
+   "source": "{0} is there again",
+   "text": "{0} je zpět"
+  },
+  "xp0396": {
+   "source": "{0} lost its link - no backup now",
+   "text": "{0} ztratila linku - teď bez zálohy"
+  },
+  "xp0397": {
+   "source": "{0} has its link again",
+   "text": "{0} má zase linku"
+  },
+  "xp0398": {
+   "source": "{0} lost its link {1}× within the last minute and got it back",
+   "text": "{0} během poslední minuty {1}× ztratila linku a zase ji získala"
+  },
+  "xp0399": {
+   "source": "{0} runs at {1} Mb/s - it ran at {2}",
+   "text": "{0} běží na {1} Mb/s - běžela na {2}"
+  },
+  "xp0400": {
+   "source": "has run on {0}, the backup card, for {1} min",
+   "text": "běží na {0}, záložní kartě, už {1} min"
   }
  },
  "rich": {
@@ -16363,6 +16715,14 @@
   "xr0048": {
    "source": "Plex’s own Optimize, a checked copy of its database before it - at the time above.",
    "text": "Vlastní Optimalizace Plexu, před ní ověřená kopie jeho databáze - v čase výše."
+  },
+  "xr0049": {
+   "source": "A bond of two network cards (active-backup), read from <code>/proc/net/bonding</code> once a minute: the network gone over to the backup card and back, a card down or unplugged, its link lost in between, a card slower than it was. Nothing of the network is changed. Insights → Network shows it.",
+   "text": "Bond dvou síťových karet (active-backup), čtený z <code>/proc/net/bonding</code> jednou za minutu: přechod sítě na záložní kartu a zpět, karta bez linky nebo odpojená, linka ztracená mezi kontrolami, karta pomalejší, než bývala. Na síti se nic nemění. Ukazují to Přehledy → Síť."
+  },
+  "xr0050": {
+   "source": "One more message when the network has stayed on the backup card this long.",
+   "text": "Ještě jedna zpráva, když síť zůstane na záložní kartě takhle dlouho."
   }
  }
 }

@@ -14,7 +14,8 @@ var NX_SUBS = [
   ['langs', 'Subtitles and audio', 'chat', 'Where the subtitles or the audio in the languages wanted are missing.'],
   ['dups', 'Duplicates', 'copy', 'One film or episode in more than one version - which to keep.'],
   ['newfiles', 'New files', 'film', 'Each file Plex took in, read once by ffprobe - only on a disk that is awake.'],
-  ['server', 'Plex server', 'server', 'Is it answering, how hard it works, a new version, its caches.']
+  ['server', 'Plex server', 'server', 'Is it answering, how hard it works, a new version, its caches.'],
+  ['network', 'Network', 'ethernet', 'The network cards - a bond of two of them: which one carries the network, the other ready, what happened.']
 ];
 var NX_DEC = {'direct play': ['Direct play', 'ok'], 'direct stream': ['Direct stream', 'info'], 'transcode': ['Transcode', 'warn']};
 
@@ -28,6 +29,7 @@ function nxTab(on) {
     if (!NX.on || document.hidden || nxTyping()) return;
     if (NX.sub === 'watching') nxLoadPart('watching', true);
     if (NX.sub === 'server') nxLoadPart('health', true);
+    if (NX.sub === 'network') nxLoadPart('network', true);
   }, 20000);
 }
 /* Somebody is typing on the page: nothing is redrawn under their hands (2.12.1). */
@@ -49,15 +51,17 @@ function nxLoadSub() {
   if (NX.sub === 'watching' || NX.sub === 'transcode') nxLoadPart('watching');
   if (NX.sub === 'server') nxLoadPart('health');
   if (NX.sub === 'newfiles') nxLoadPart('newfiles');
+  if (NX.sub === 'network' || !NX.net) nxLoadPart('network', NX.sub !== 'network');
 }
 function nxLoadPart(part, quiet) {
   var q = 'insights&part=' + part + (part === 'watching' ? '&days=' + NX.days : '');
   return api(q).then(function (x) {
     if (part === 'watching') NX.w = x;
+    if (part === 'network') NX.net = x;
     if (part === 'health') NX.h = x;
     if (part === 'newfiles') NX.nf = x;
     if (quiet && nxTyping()) return;
-    var want = {watching: ['watching', 'transcode'], health: ['server'], newfiles: ['newfiles']}[part] || [];
+    var want = {watching: ['watching', 'transcode'], health: ['server'], newfiles: ['newfiles'], network: ['network']}[part] || [];
     if (want.indexOf(NX.sub) >= 0) nxDrawBody();
     nxPills();
   }).catch(function (e) { if (!quiet) oops(e); });
@@ -206,6 +210,11 @@ function nxBadge(sub) {
   if (sub === 'dups' && d.library) { n = d.library.dup_count != null ? d.library.dup_count : (d.library.dups || []).length; cls = 'dim'; }
   if (sub === 'watching' && NX.w) { n = (NX.w.live || []).length; cls = n ? 'ok live' : 'dim'; }
   if (sub === 'newfiles' && NX.nf && NX.nf.counts) { n = (NX.nf.counts.damaged || 0) + (NX.nf.counts['short'] || 0); cls = n ? 'crit' : 'dim'; }
+  if (sub === 'network' && NX.net) {
+    var off = (NX.net.bonds || []).filter(function (b) { return nxBondTone(b)[0] !== 'ok'; });
+    if (off.length) return noI18n(el('span', 'nx-badge warn', '!'));
+    if ((NX.net.bonds || []).length) return noI18n(el('span', 'nx-badge ok', '2×'));
+  }
   if (!n) return null;
   return noI18n(el('span', 'nx-badge ' + cls, num(n)));
 }
@@ -215,7 +224,7 @@ function nxDrawBody(fresh) {
   var draw = function () {
     var frag = document.createDocumentFragment();
     var fn = {watching: nxWatching, transcode: nxTranscode, episodes: nxEpisodes, langs: nxLangs, dups: nxDups,
-      newfiles: nxNewfiles, server: nxServer}[NX.sub] || nxWatching;
+      newfiles: nxNewfiles, server: nxServer, network: nxNetwork}[NX.sub] || nxWatching;
     var holder = el('div', 'nx-body-in');
     fn(holder);
     /* The job's bar right under the top of the tab it belongs to (2.12.1). */
@@ -1434,6 +1443,185 @@ function nxAsk(body, anyway, after) {
     if (x.message) toast(x.message, 'good');
     if (after) after(x);
   }).catch(oops);
+}
+
+/* ---- Network: a bond of two cards (2.13.0) ------------------------------------------
+   Only read: /proc/net/bonding and /sys/class/net. Which card carries the network, the other
+   ready behind it, how fast each is, what happened - plexmon's own record and the kernel's. */
+function nxSpeedWords(sp) {
+  if (!sp) return '–';
+  return sp >= 1000 ? (sp / 1000).toString().replace('.', numDecimal()) + ' Gb/s' : sp + ' Mb/s';
+}
+function nxNetwork(body) {
+  var v = NX.net;
+  if (!v) { body.appendChild(el('div', 'nx-loading', 'Loading…')); return; }
+  if (!(v.bonds || []).length) {
+    body.appendChild(nxEmpty('ethernet', 'No bond on this machine', 'Two network cards joined into one (bonding, active-backup) are watched here: which one carries the network, the other ready behind it, and a message when it goes over to the backup. This machine has none - its cards are below.'));
+    if ((v.nics || []).length) body.appendChild(nxNicList(v.nics));
+    return;
+  }
+  v.bonds.forEach(function (b) { nxBond(body, b, v); });
+  if ((v.nics || []).length) body.appendChild(nxNicList(v.nics));
+}
+function nxBondTone(b) {
+  if (!b.active) return ['crit', 'No card carries the network', 'cancel'];
+  if (b.primary && b.active !== b.primary) return ['warn', 'On the backup card', 'info'];
+  var down = (b.slaves || []).filter(function (x) { return !x.up; }).length + (b.missing || []).length;
+  if (down) return ['warn', 'On the preferred card - the backup is not ready', 'info'];
+  var slow = (b.slaves || []).some(function (x) { return x.up && x.max && x.speed && x.speed < x.max; });
+  if (slow) return ['warn', 'Both cards ready - one slower than it was', 'info'];
+  return ['ok', 'On the preferred card, the backup ready', 'check'];
+}
+function nxBond(body, b, v) {
+  var tone = nxBondTone(b);
+  var hero = el('div', 'card full nx-hero nx-bond-hero ' + tone[0]);
+  var ht = el('div', 'nx-hero-t');
+  var h = el('div', 'nx-bond-title');
+  h.appendChild(noI18n(el('h2', 'mono', b.name)));
+  h.appendChild(el('span', 'tag ' + tone[0], tone[1]));
+  ht.appendChild(h);
+  var facts = el('div', 'nx-facts');
+  [['Address', (b.addrs || []).join(', ') || '–'], ['Carried by', b.active || '–'],
+   ['Speed', nxSpeedWords(b.speed)], ['Since', b.since ? ago(b.since) : 'just now'], ['MAC', b.mac || '–']].forEach(function (f) {
+    var x = el('div', 'nx-fact');
+    x.appendChild(el('span', '', f[0]));
+    var val = f[0] === 'Since' ? el('b', '', f[1]) : noI18n(el('b', f[0] === 'MAC' || f[0] === 'Address' ? 'mono' : '', f[1]));
+    x.appendChild(val);
+    facts.appendChild(x);
+  });
+  ht.appendChild(facts);
+  hero.appendChild(ht);
+  body.appendChild(hero);
+  /* the picture: the bond above, its cards below it, the one in use lit */
+  var dia = el('div', 'card full nx-bond-dia');
+  var top = el('div', 'nx-bond-top ' + tone[0]);
+  top.appendChild(nxIcon('ethernet', 20));
+  var tt = el('div', '');
+  tt.appendChild(noI18n(el('b', 'mono', b.name)));
+  tt.appendChild(noI18n(el('span', 'muted small', (b.addrs || [])[0] || '')));
+  top.appendChild(tt);
+  dia.appendChild(top);
+  var cards = (b.slaves || []).slice();
+  (b.missing || []).forEach(function (m) { cards.push({name: m, gone: true}); });
+  cards.sort(function (x, y) { return (y.name === b.primary) - (x.name === b.primary); });
+  var row = el('div', 'nx-bond-cards');
+  row.style.gridTemplateColumns = 'repeat(' + Math.max(1, cards.length) + ', minmax(0, 1fr))';
+  cards.forEach(function (c) {
+    var active = c.name === b.active, prim = c.name === b.primary;
+    var state = c.gone ? ['gone', 'crit', 'Not there - unplugged?'] : !c.up ? ['down', 'crit', 'No link']
+      : active ? ['on', 'ok', 'Carries the network'] : ['ready', 'info', 'Ready, standing by'];
+    var col = el('div', 'nx-bond-col st-' + state[0]);
+    col.appendChild(el('div', 'nx-wire' + (active ? ' on' : '')));
+    var box = el('div', 'nx-nic st-' + state[0]);
+    var hd = el('div', 'nx-nic-h');
+    hd.appendChild(nxIcon(c.usb ? 'plug' : 'ethernet', 18));
+    hd.appendChild(noI18n(el('b', 'mono', c.name)));
+    hd.appendChild(el('span', 'tag ' + (prim ? 'violet' : 'dim'), prim ? 'preferred' : 'backup'));
+    box.appendChild(hd);
+    box.appendChild(el('div', 'nx-nic-state ' + state[1], state[2]));
+    if (!c.gone) {
+      var sp = el('div', 'nx-nic-speed');
+      sp.appendChild(noI18n(el('b', '', c.up ? nxSpeedWords(c.speed) : '–')));
+      if (c.up && c.max && c.speed && c.speed < c.max) {
+        var was = el('span', 'warnt small', 'it ran at');
+        sp.appendChild(was);
+        sp.appendChild(noI18n(el('span', 'warnt small', nxSpeedWords(c.max))));
+      }
+      box.appendChild(sp);
+      var meta = el('div', 'nx-nic-meta');
+      meta.appendChild(el('span', '', c.usb ? 'USB' : 'onboard'));
+      if (c.driver) meta.appendChild(noI18n(el('span', 'mono', c.driver)));
+      if (c.mac) meta.appendChild(noI18n(el('span', 'mono', c.mac)));
+      box.appendChild(meta);
+      var lf = el('div', 'nx-nic-fails' + (c.fails ? ' warnt' : ''));
+      lf.appendChild(el('span', '', 'Links lost since the start:'));
+      lf.appendChild(noI18n(el('b', '', String(c.fails || 0))));
+      box.appendChild(lf);
+    }
+    col.appendChild(box);
+    row.appendChild(col);
+  });
+  dia.appendChild(row);
+  body.appendChild(dia);
+  var grid = el('div', 'nx-grid2');
+  var cp = nxCard('How it is set', 'gear');
+  var tb = el('div', 'nx-kv');
+  [['Mode', b.mode], ['Preferred card', b.primary || 'none - it stays where it is'],
+   ['Back to the preferred one', {always: 'as soon as it is ready', better: 'only when it is faster', failure: 'only when the other one fails'}[b.reselect] || b.reselect || '–'],
+   ['Link looked at every', b.miimon ? b.miimon + ' ms' : (b.arp ? b.arp + ' ms (ARP)' : '–')],
+   ['A card back is used after', b.updelay ? (+b.updelay / 1000).toString().replace('.', numDecimal()) + ' s' : '–'],
+   ['A card lost is left after', b.downdelay ? b.downdelay + ' ms' : '–']].forEach(function (r) {
+    tb.appendChild(el('span', 'muted', r[0]));
+    tb.appendChild(el('b', '', r[1]));
+  });
+  cp.appendChild(tb);
+  cp.appendChild(el('p', 'muted small', 'Read from /proc/net/bonding - plexmon only reads; the bond is set with nmcli.'));
+  grid.appendChild(cp);
+  var cw = nxCard('Watched by plexmon', 'bell');
+  var w = v.watch || {};
+  var stt = el('div', 'nx-state ' + (w.notify && (w.channels || []).length ? 'ok' : 'dim'));
+  stt.appendChild(nxIcon(w.notify ? 'check' : 'off', 16));
+  stt.appendChild(el('span', '', !w.notify ? 'Events only - no message is sent' : (w.channels || []).length ? 'A message by ' + (w.channels || []).join(', ') : 'Events only - no way of sending is set up'));
+  cw.appendChild(stt);
+  var ul = el('ul', 'nx-watch');
+  ['the network going over to the backup card, and back', 'a card down or unplugged - no backup then', 'a link lost and back between two looks',
+   'a card slower than it was (a cable, a port, a USB port)', 'the network still on the backup card after the time set'].forEach(function (t) { ul.appendChild(el('li', '', t)); });
+  cw.appendChild(ul);
+  var meta2 = el('div', 'nx-row-s');
+  meta2.appendChild(el('span', '', 'Looked at once a minute.'));
+  meta2.appendChild(el('span', '', 'On the backup longer than'));
+  meta2.appendChild(noI18n(el('b', '', w.minutes + ' min')));
+  cw.appendChild(meta2);
+  if (ADMIN) {
+    var lk = el('a', 'nx-ext', 'Settings → Notifications');
+    lk.href = '#settings/notify';
+    lk.onclick = function (e) { e.preventDefault(); showTab('settings'); showPane('notify'); };
+    cw.appendChild(lk);
+  }
+  grid.appendChild(cw);
+  body.appendChild(grid);
+  var hc = nxCard('What happened', 'history');
+  var mine = (v.hist || []).filter(function (x) { return x.bond === b.name; });
+  nxPaged(hc, 'bondhist-' + b.name, mine, function (x) {
+    var r = el('div', 'ix-tl ' + (x.level === 'bad' ? 'bad' : x.level === 'warn' ? 'warn' : 'ok'));
+    r.appendChild(noI18n(el('span', 'ix-tl-at', stamp(x.at))));
+    r.appendChild(el('span', '', x.words));
+    return r;
+  }, {per: 12, cls: 'ix-timeline', empty: 'Nothing yet - plexmon writes down here what changes from now on.'});
+  body.appendChild(hc);
+  if ((v.klog || []).length) {
+    var kc = nxCard('The kernel\'s own lines', 'log');
+    kc.appendChild(el('p', 'muted small', 'journalctl -k, the last 30 days - the bond and its cards, newest first.'));
+    nxPaged(kc, 'klog-' + b.name, v.klog, function (x) {
+      var r = el('div', 'nx-kline');
+      r.appendChild(noI18n(el('span', 'nx-kline-at', String(x.at).replace('T', ' ').slice(0, 19))));
+      var t = noI18n(el('span', 'mono', x.words));
+      if (/definitely down|disabling|Releasing|link status down/i.test(x.words)) t.classList.add('bad');
+      else if (/new active|making interface|enabling|Enslaving/i.test(x.words)) t.classList.add('good');
+      r.appendChild(t);
+      return r;
+    }, {per: 15, cls: 'nx-klog', placeholder: 'Find…', text: function (x) { return x.at + ' ' + x.words; }});
+    body.appendChild(kc);
+  }
+}
+function nxNicList(nics) {
+  var c = nxCard('The other cards', 'ethernet');
+  var g = el('div', 'nx-niclist');
+  nics.forEach(function (n) {
+    var x = el('div', 'nx-nic small st-' + (n.state === 'up' ? 'on' : 'down'));
+    var hd = el('div', 'nx-nic-h');
+    hd.appendChild(nxIcon('ethernet', 16));
+    hd.appendChild(noI18n(el('b', 'mono', n.name)));
+    hd.appendChild(noI18n(el('span', 'muted small', (n.state || '') + (n.speed ? ' · ' + nxSpeedWords(n.speed) : ''))));
+    x.appendChild(hd);
+    var m = noI18n(el('div', 'nx-nic-meta'));
+    if ((n.addrs || []).length) m.appendChild(el('span', 'mono', n.addrs.join(', ')));
+    if (n.mac) m.appendChild(el('span', 'mono', n.mac));
+    x.appendChild(m);
+    g.appendChild(x);
+  });
+  c.appendChild(g);
+  return c;
 }
 
 /* ---- Settings → Notifications ----------------------------------------------------- */

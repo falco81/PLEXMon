@@ -1178,7 +1178,7 @@ def plex_clean(store, by, which):
 # ---------------------------------------------------------------------------
 CATS = {'disks': 'Disks (SMART, temperature, the dashboard\'s warnings)', 'plex': 'Plex Media Server',
         'backup': 'Backups and copies', 'integrity': 'Library integrity', 'cert': 'Certificates',
-        'newfiles': 'New files', 'update': 'New versions'}
+        'newfiles': 'New files', 'update': 'New versions', 'network': 'The network (bond)'}
 _SENT = {'keys': {}, 'hour': []}
 _QUEUE = []
 _QLOCK = threading.Lock()
@@ -1302,8 +1302,9 @@ def send_ntfy(cat, title, text):
         t = '=?UTF-8?B?%s?=' % base64.b64encode(t.encode('utf-8')).decode('ascii')
     h = {'Title': t,
          'Tags': {'disks': 'floppy_disk', 'plex': 'tv', 'backup': 'package', 'integrity': 'books',
-                  'cert': 'lock', 'newfiles': 'film_frames', 'update': 'arrow_up'}.get(cat, 'bell'),
-         'Priority': 'high' if cat in ('disks', 'plex') else 'default'}
+                  'cert': 'lock', 'newfiles': 'film_frames', 'update': 'arrow_up',
+                 'network': 'electric_plug'}.get(cat, 'bell'),
+         'Priority': 'high' if cat in ('disks', 'plex', 'network') else 'default'}
     tok = _secret('notify_ntfy_token')
     if tok:
         h['Authorization'] = 'Bearer %s' % tok
@@ -1429,6 +1430,10 @@ def tick(store, maint=False):
         watch_dashboard()
     except Exception as e:                              # noqa: BLE001
         log('watch_dashboard: %s' % e, 'warn')
+    try:
+        bond_tick(store)
+    except Exception as e:                              # noqa: BLE001
+        log('bond_tick: %s' % e, 'warn')
     now = time.time()
     if now - _T['prune'] > 86400:
         _T['prune'] = now
@@ -1453,6 +1458,262 @@ def tick(store, maint=False):
         integrity_schedule(store)
     except Exception as e:                              # noqa: BLE001
         log('integrity_schedule: %s' % e, 'warn')
+
+
+# ---------------------------------------------------------------------------
+# The network: a bond of two cards (active-backup) watched (2.13.0)
+# ---------------------------------------------------------------------------
+# Only read: /proc/net/bonding/* and /sys/class/net, once a minute. Nothing of the network
+# is ever changed by plexmon.
+BONDING = os.environ.get('PLEXMON_BONDING', '/proc/net/bonding')
+
+
+def _sysbase():
+    return str(getattr(A, 'LOAD_SYS', '/sys'))
+
+
+def _sysnet(name, what):
+    try:
+        with open(os.path.join(_sysbase(), 'class/net', name, what)) as f:
+            return f.read().strip()
+    except OSError:
+        return ''
+
+
+def _speed(name):
+    v = _sysnet(name, 'speed')
+    return int(v) if v.lstrip('-').isdigit() and int(v) > 0 else None
+
+
+def bond_parse(text):
+    """One /proc/net/bonding/<bond>: its own lines, then one block per card."""
+    head, slaves, cur = {}, [], None
+    for ln in text.splitlines():
+        if ':' not in ln:
+            continue
+        k, v = (x.strip() for x in ln.split(':', 1))
+        if k == 'Slave Interface':
+            cur = {'name': v}
+            slaves.append(cur)
+            continue
+        (cur if cur is not None else head)[k] = v
+    m = re.match(r'^(\S+)(?:\s+\(primary_reselect (\w+)\))?', head.get('Primary Slave', '') or '')
+    active = head.get('Currently Active Slave', '') or ''
+    out = {'mode': head.get('Bonding Mode', ''),
+           'primary': m.group(1) if m and m.group(1) != 'None' else '',
+           'reselect': (m.group(2) or '') if m else '',
+           'active': '' if active in ('', 'None') else active,
+           'mii': head.get('MII Status', ''), 'miimon': head.get('MII Polling Interval (ms)', ''),
+           'updelay': head.get('Up Delay (ms)', ''), 'downdelay': head.get('Down Delay (ms)', ''),
+           'arp': head.get('ARP Polling Interval (ms)', ''), 'slaves': []}
+    for sl in slaves:
+        sp = re.match(r'^(\d+)', sl.get('Speed', ''))
+        fails = str(sl.get('Link Failure Count', '0') or '0')
+        out['slaves'].append({
+            'name': sl['name'], 'up': sl.get('MII Status', '') == 'up',
+            'speed': int(sp.group(1)) if sp else None, 'duplex': sl.get('Duplex', ''),
+            'fails': int(fails) if fails.isdigit() else 0,
+            'mac': sl.get('Permanent HW addr', ''), 'state': sl.get('State', '')})
+    return out
+
+
+def bond_read():
+    """{bond name: what the kernel says} - {} on a machine with no bond."""
+    out = {}
+    try:
+        names = sorted(os.listdir(BONDING))
+    except OSError:
+        return out
+    for n in names:
+        try:
+            with open(os.path.join(BONDING, n)) as f:
+                b = bond_parse(f.read())
+        except OSError:
+            continue
+        b['name'] = n
+        b['mac'] = _sysnet(n, 'address')
+        b['state'] = _sysnet(n, 'operstate')
+        b['speed'] = _speed(n)
+        for sl in b['slaves']:
+            if not sl['speed']:
+                sl['speed'] = _speed(sl['name'])
+            dev = os.path.join(_sysbase(), 'class/net', sl['name'], 'device')
+            sl['usb'], sl['driver'] = False, ''
+            if os.path.exists(dev):
+                sl['usb'] = '/usb' in os.path.realpath(dev)
+                drv = os.path.join(dev, 'driver')
+                if os.path.exists(drv):
+                    sl['driver'] = os.path.basename(os.path.realpath(drv))
+        out[n] = b
+    return out
+
+
+def _bond_hist(words, level, bond):
+    h = get_state('bondhist') or []
+    h.insert(0, {'at': time.time(), 'bond': bond, 'words': words, 'level': level})
+    put_state('bondhist', h[:150])
+
+
+def bond_tick(store, now=None):
+    """What changed since a minute ago: the card in use, a card gone or back, a link lost in
+    between, a card slower than it was, running on the backup for long."""
+    cur = bond_read()
+    st = get_state('bond') or {}
+    if not cur and not st.get('bonds'):
+        return
+    now = now or time.time()
+    limit = max(1, int(cfg('bond_watch_min', 10) or 10)) * 60
+    seen = dict(st.get('seen') or {})
+    out = {'seen': seen, 'bonds': {}}
+
+    def say(bond, words, level='warn', send=True, title=None):
+        ev(store, 'network', '%s: %s' % (bond, words), level)
+        _bond_hist(words, level, bond)
+        if send:
+            notify('network', title or 'The network: %s' % bond, '%s: %s' % (bond, words))
+
+    for name, b in cur.items():
+        was = (st.get('bonds') or {}).get(name)
+        mine = {'active': b['active'], 'since': now, 'slaves': {}, 'max': {},
+                'backup_said': False, 'slow_said': {}}
+        if was:
+            mine['max'] = dict(was.get('max') or {})
+            mine['slow_said'] = dict(was.get('slow_said') or {})
+            if was.get('active') == b['active']:
+                mine['since'] = was.get('since', now)
+                mine['backup_said'] = was.get('backup_said', False)
+        names = [sl['name'] for sl in b['slaves']]
+        known = sorted(set(names) | set(seen.get(name) or []))
+        seen[name] = known
+        for sl in b['slaves']:
+            if sl['speed'] and sl['up']:
+                mine['max'][sl['name']] = max(sl['speed'], mine['max'].get(sl['name']) or 0)
+            mine['slaves'][sl['name']] = {'up': sl['up'], 'fails': sl['fails'], 'speed': sl['speed']}
+        out['bonds'][name] = mine
+        if not was:
+            continue
+        prim = b['primary']
+        # the card in use
+        if was.get('active') != b['active']:
+            if not b['active']:
+                say(name, 'no card carries the network any more', 'bad',
+                    title='The network is down: %s' % name)
+            elif prim and b['active'] != prim:
+                why = 'its link is down' if prim in names else 'it is gone (unplugged?)'
+                say(name, 'went over to %s - %s: %s' % (b['active'], prim, why), 'warn',
+                    title='The network went over to the backup card')
+            elif was.get('active'):
+                gone = now - float(was.get('since') or now)
+                say(name, 'back on %s%s' % (b['active'], (' after %d min' % (gone // 60))
+                                            if gone >= 60 else ''), 'info',
+                    title='The network is back on %s' % b['active'])
+            else:
+                say(name, 'carried by %s again' % b['active'], 'info')
+        # each card: gone, down, back, or its link lost in between
+        wsl = was.get('slaves') or {}
+        for sn in known:
+            w, n = wsl.get(sn), mine['slaves'].get(sn)
+            if w and not n:
+                say(name, '%s is gone from it (unplugged, or another name?)%s' % (
+                    sn, ' - no backup now' if b['active'] else ''), 'warn',
+                    send=sn != was.get('active'))
+            elif n and not w and wsl:
+                say(name, '%s is there again' % sn, 'info', send=False)
+            elif n and w:
+                if w['up'] and not n['up'] and sn != was.get('active'):
+                    say(name, '%s lost its link - no backup now' % sn, 'warn')
+                elif not w['up'] and n['up']:
+                    say(name, '%s has its link again' % sn, 'info', send=False)
+                elif n['fails'] > w['fails'] and n['up'] and w['up'] and \
+                        was.get('active') == b['active']:
+                    say(name, '%s lost its link %d× within the last minute and got it back' % (
+                        sn, n['fails'] - w['fails']), 'warn')
+            # slower than it was: a cable, a port of the switch, a USB port
+            top = mine['max'].get(sn)
+            if n and n['up'] and n['speed'] and top and n['speed'] < top:
+                if mine['slow_said'].get(sn) != n['speed']:
+                    mine['slow_said'][sn] = n['speed']
+                    say(name, '%s runs at %d Mb/s - it ran at %d' % (sn, n['speed'], top), 'warn')
+            elif n and n['up'] and n['speed'] and mine['slow_said'].get(sn):
+                mine['slow_said'].pop(sn, None)
+        # on the backup for long
+        if prim and b['active'] and b['active'] != prim and not mine['backup_said'] and \
+                now - float(mine['since']) >= limit:
+            mine['backup_said'] = True
+            say(name, 'has run on %s, the backup card, for %d min' % (
+                b['active'], (now - float(mine['since'])) // 60), 'warn',
+                title='The network is still on the backup card')
+    for name in (st.get('bonds') or {}):
+        if name not in cur:
+            ev(store, 'network', '%s is not there any more' % name, 'warn')
+            _bond_hist('the bond is not there any more', 'warn', name)
+    put_state('bond', out)
+
+
+_KLOG = {'at': 0.0, 'lines': []}
+
+
+def bond_klog(cards):
+    """The kernel's own lines on the bond and its cards, the last 30 days (journalctl)."""
+    if time.time() - _KLOG['at'] < 120:
+        return _KLOG['lines']
+    pat = '|'.join(re.escape(c) for c in cards if c) or 'bond'
+    lines = []
+    try:
+        got = subprocess.run(['journalctl', '-k', '-o', 'short-iso', '--no-pager', '-q',
+                              '--since', '-30d', '-n', '400', '-g', pat],
+                             stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, timeout=15)
+        for ln in got.stdout.decode('utf-8', 'replace').splitlines():
+            m = re.match(r'^(\S+)\s+\S+\s+kernel:\s*(.*)$', ln)
+            if m:
+                lines.append({'at': m.group(1), 'words': m.group(2)[:300]})
+    except (OSError, subprocess.TimeoutExpired):
+        pass
+    _KLOG.update(at=time.time(), lines=lines[-200:][::-1])
+    return _KLOG['lines']
+
+
+def _addrs(name):
+    try:
+        got = subprocess.run(['ip', '-j', 'addr', 'show', 'dev', name], stdout=subprocess.PIPE,
+                             stderr=subprocess.DEVNULL, timeout=5)
+        j = json.loads(got.stdout.decode() or '[]')
+        return ['%s/%s' % (a.get('local'), a.get('prefixlen')) for x in j
+                for a in x.get('addr_info') or [] if a.get('scope') == 'global']
+    except (OSError, ValueError, subprocess.TimeoutExpired):
+        return []
+
+
+def network_view(store):
+    bonds = bond_read()
+    st = get_state('bond') or {}
+    seen = st.get('seen') or {}
+    cards = set()
+    for name, b in bonds.items():
+        mine = (st.get('bonds') or {}).get(name) or {}
+        # since when this card carries it - unknown until plexmon's next look saw the change
+        b['since'] = mine.get('since') if mine.get('active') == b['active'] else None
+        b['addrs'] = _addrs(name)
+        here = {sl['name'] for sl in b['slaves']}
+        for sl in b['slaves']:
+            sl['max'] = (mine.get('max') or {}).get(sl['name'])
+        b['missing'] = [n for n in seen.get(name) or [] if n not in here]
+        cards |= here | set(b['missing']) | {name}
+    nics = []
+    try:
+        for n in sorted(os.listdir(os.path.join(_sysbase(), 'class/net'))):
+            if n in bonds or not A.load_nic_counted(n):
+                continue
+            nics.append({'name': n, 'state': _sysnet(n, 'operstate'), 'speed': _speed(n),
+                         'mac': _sysnet(n, 'address'), 'addrs': _addrs(n)})
+    except (OSError, AttributeError):
+        pass
+    return {'bonds': list(bonds.values()), 'nics': nics,
+            'hist': (get_state('bondhist') or [])[:60],
+            'klog': bond_klog(sorted(cards)) if bonds else [],
+            'watch': {'minutes': int(cfg('bond_watch_min', 10) or 10),
+                      'notify': bool(int(cfg('notify_on_network', 1) or 0)),
+                      'channels': channels()}}
 
 
 def _safe(fn, store):

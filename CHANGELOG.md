@@ -4,6 +4,23 @@ Every version is a package in `release/` (the newest ten), signed with the
 release key; Settings → Upgrades offers a newer one by itself. The entries are
 read by Settings → Upgrades (*What changed*), so each starts `## X.Y.Z`.
 
+## 2.13.0 - 2026-12-20
+
+New: **Insights → Network** - a bond of two network cards (active-backup) watched.
+
+- Which card carries the network and which stands by, drawn as the bond with its cards under it
+  (the one in use lit), each with its link, speed, USB or onboard, driver, MAC and the links it
+  lost since the start; how the bond is set (mode, preferred card, when it goes back, miimon,
+  updelay); what happened, as plexmon wrote it down, and the kernel's own lines (journalctl -k,
+  30 days).
+- Once a minute, an event and a notification (new category *The network*, on by default):
+  the network gone over to the backup card and back again; a card with no link or unplugged
+  (no backup then); a link lost and back between two looks; a card slower than it ran (e.g. the
+  2.5 Gb/s card at 1 Gb/s: a cable, a port of the switch, a USB port); the network still on the
+  backup card after `bond_watch_min` minutes (10).
+- The performance meter shows a bond's cards beside it, the one in use lit.
+- Only read: `/proc/net/bonding` and `/sys/class/net`. Nothing of the network is changed.
+
 ## 2.12.1 - 2026-11-22
 
 - **The page no longer moves under the hand while typing - anywhere.** Typing into a search

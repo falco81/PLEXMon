@@ -426,6 +426,18 @@ function hpProcs(host, list, what) {
   host.appendChild(t);
   if (!list.length) host.appendChild(el('p', 'muted small', 'nothing busy just now'));
 }
+/* A bond (plexmon 2.13.0): its cards, the one carrying the network lit, one with no link red. */
+function hpBond(b) {
+  var box = el('div', 'hp-bond');
+  (b.cards || []).forEach(function (c) {
+    var on = c.name === b.active;
+    var s = noI18n(el('span', on ? 'on' : c.up ? '' : 'down', (on ? '● ' : '') + c.name + (c.up && c.speed ? ' ' + (c.speed >= 1000 ? c.speed / 1000 + 'G' : c.speed + 'M') : c.up ? '' : ' ✕')));
+    var tw = typeof txT === 'function' ? txT : function (w) { return w; };
+    s.title = on ? tw('carries the network') : c.up ? tw('ready, standing by') : tw('no link');
+    box.appendChild(s);
+  });
+  return box;
+}
 function hpNicRows(host, x) {
   var t = el('table', 'hp-t');
   (x.nics || []).forEach(function (n) {
@@ -434,6 +446,7 @@ function hpNicRows(host, x) {
     hpTd(tr, '↓' + hloadRate(n.rx) + ' ↑' + hloadRate(n.tx), 'num'); t.appendChild(tr);
     var tr2 = el('tr', 'hp-sub'); hpTd(tr2, ''); hpTd(tr2, noI18n(el('span', 'muted small', '↓' + bytes(n.rx_all) + ' ↑' + bytes(n.tx_all))), 'hp-span2');
     tr2.lastChild.colSpan = 2; t.appendChild(tr2);
+    if (n.bond) { var tr3 = el('tr', 'hp-sub'); hpTd(tr3, ''); hpTd(tr3, hpBond(n.bond), 'hp-span2'); tr3.lastChild.colSpan = 2; t.appendChild(tr3); }
   });
   host.appendChild(t);
   if (!(x.nics || []).length) host.appendChild(el('p', 'muted small', 'no card'));
@@ -577,6 +590,7 @@ function hpMap(p, k) {
       c.appendChild(noI18n(el('div', 'hp-big', '↓' + hloadRate(n.rx))));
       c.appendChild(noI18n(el('div', 'hp-big', '↑' + hloadRate(n.tx))));
       c.appendChild(noI18n(el('div', 'muted small', '↓' + bytes(n.rx_all) + ' ↑' + bytes(n.tx_all))));
+      if (n.bond) c.appendChild(hpBond(n.bond));
       nc.appendChild(c);
     });
     p.appendChild(nc);

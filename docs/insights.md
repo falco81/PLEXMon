@@ -81,6 +81,33 @@ notification. Needs ffprobe (`dnf install ffmpeg`, from RPM Fusion).
   `Cache/PhotoTranscoder` (older than 30 days), `Cache/Transcode` (older than a day, and only when
   nobody is transcoding), `Crash Reports`, `Diagnostics`, `Updates` (older than 14 days).
 
+## Network (2.13.0)
+
+For a server whose network is a bond of two cards in *active-backup* (one card carries the
+network, the other stands by and takes over in a fraction of a second). plexmon reads
+`/proc/net/bonding/*` and `/sys/class/net` once a minute - nothing else, and it never changes the
+network.
+
+The tab draws the bond with its cards: the one in use, the preferred one (`primary`), each card's
+link, speed (and the speed it ran at, when it is slower now), whether it is on USB, its driver
+and MAC, and how often it lost its link since the start. Below: how the bond is set, what
+plexmon wrote down, and the kernel's own lines about the bond and its cards from the last 30
+days (`journalctl -k`).
+
+An event, and a notification of the category *The network* (Settings → Notifications), when:
+
+| | |
+|---|---|
+| the network goes over to another card | with why: the preferred card has no link, or is gone |
+| it is back on the preferred card | with how long it was away |
+| a card has no link, or is gone (USB unplugged, another name) | there is no backup then |
+| a card lost its link and got it back between two looks | the link failure count went up |
+| a card runs slower than it ran | a cable, a port of the switch, a USB port |
+| the network is still on the backup card | after `bond_watch_min` minutes (10) |
+| no card carries the network | written down; a message can go out only once the network is back |
+
+The performance meter shows the cards of a bond beside it.
+
 ## Notifications
 
 E-mail through an SMTP server (STARTTLS, TLS or none), Telegram (a bot of your own and a chat ID)
@@ -99,6 +126,7 @@ What is sent, each a switch:
 | Certificates | a renewal failed, a certificate runs out |
 | New files | a new file does not read right |
 | New versions | a new plexmediaserver is there |
+| The network | a bond went over to its backup card and back, a card down, slower or gone (2.13.0) |
 
 The same thing is sent once in six hours at most, twenty messages an hour at most. *Send a test*
 beside each way; *What was sent* lists the last sixty, with how each way answered.
