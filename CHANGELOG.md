@@ -4,6 +4,16 @@ Every version is a package in `release/` (the newest ten), signed with the
 release key; Settings → Upgrades offers a newer one by itself. The entries are
 read by Settings → Upgrades (*What changed*), so each starts `## X.Y.Z`.
 
+## 2.14.2 - 2026-12-20
+
+- **Settings went blank on a scroll right after typing** (Network, and every other page of
+  Settings): the box being typed in is held still for a moment after each keystroke (2.12.1),
+  and on Settings it took the panel around the pane for what scrolls - not the column of the pane
+  itself - so a scroll in that moment was fought and Settings carried off the screen into room
+  kept for it at the foot, until the box was left. Now the box being typed in is held against the
+  box that really scrolls, a scroll of the person's own (wheel, touch, the scroll bar, keys) ends
+  the holding at once, and the room kept is never more than one screen.
+
 ## 2.14.1 - 2026-12-20
 
 - **Settings → Network: the bar of the pane is the save bar of every other page** - its

@@ -2565,13 +2565,15 @@ function mfaWay(body, d, kind) {
    that, room is kept at its foot until the box is left. A scroll by the person themselves
    (wheel, touch, keys) is never fought: the box is held from wherever they put it. */
 (function () {
-  var hold = {el: null, top: 0, until: 0, raf: 0, pad: null};
+  var hold = {el: null, sc: null, top: 0, until: 0, raf: 0, pad: null};
   function scroller(node) {
     for (var n = node && node.parentElement; n && n !== document.body; n = n.parentElement) {
       var cs = getComputedStyle(n);
       if (cs.position === 'fixed') return null;              /* a popup: it does not scroll the page */
-      if (/(auto|scroll)/.test(cs.overflowY) &&
-          n.classList.contains('panel')) return n;
+      /* The nearest box that really scrolls (2.14.2): on Settings that is the column of the
+         pane (.ctl-main), not the panel around it - holding the panel carried the whole of
+         Settings off the screen. */
+      if (/(auto|scroll)/.test(cs.overflowY) && n.scrollHeight > n.clientHeight + 1) return n;
     }
     return document.scrollingElement || document.documentElement;
   }
@@ -2585,46 +2587,58 @@ function mfaWay(body, d, kind) {
     (sc === document.scrollingElement ? document.body : sc).appendChild(hold.pad);
     return hold.pad;
   }
+  function stop() {
+    hold.until = 0;
+    if (hold.raf) { cancelAnimationFrame(hold.raf); hold.raf = 0; }
+  }
+  /* 2.14.2: a scroll of the person's own - wheel, touch, the scroll bar, keys - ends the holding
+     at once, and the room kept at the foot is never more than one screen. Before,
+     a scroll in the moment after a keystroke was fought, and on Settings the panel around the
+     pane was taken for what scrolls: Settings was carried off the screen - blank. */
   function loop() {
     hold.raf = 0;
     var e = hold.el;
     if (!e || !e.isConnected || document.activeElement !== e || Date.now() > hold.until) return;
+    var sc = hold.sc;                                   /* the one that scrolled when typing began */
+    if (!sc || !sc.isConnected) return;
     var now = e.getBoundingClientRect().top, d = now - hold.top;
     if (Math.abs(d) >= 1) {
-      var sc = scroller(e);
-      if (sc) {
-        var room = sc.scrollHeight - sc.clientHeight - sc.scrollTop;
-        if (d > 0 && room < d) {
-          var p = spacer(sc);
-          p.style.height = ((parseFloat(p.style.height) || 0) + d - room + 2) + 'px';
-        }
-        sc.scrollTop += d;
+      var room = sc.scrollHeight - sc.clientHeight - sc.scrollTop;
+      if (d > 0 && room < d) {
+        /* never more room than one screen: it is there to keep the box still, not to scroll into */
+        var p = spacer(sc), want = (parseFloat(p.style.height) || 0) + d - room + 2;
+        p.style.height = Math.max(0, Math.min(want, sc.clientHeight)) + 'px';
       }
+      sc.scrollTop += d;
     }
     hold.raf = requestAnimationFrame(loop);
   }
   function arm(e) {
     if (!e || !/^(INPUT|TEXTAREA)$/.test(e.tagName)) return;
-    if (hold.el !== e) { hold.el = e; }
+    var sc = hold.el === e && hold.sc && hold.sc.isConnected ? hold.sc : scroller(e);
+    if (!sc) return;
+    hold.el = e;
+    hold.sc = sc;
     hold.top = e.getBoundingClientRect().top;
     hold.until = Date.now() + 2500;
     if (!hold.raf) hold.raf = requestAnimationFrame(loop);
   }
   document.addEventListener('keydown', function (ev) {
     var t = ev.target;
-    if (/^(PageUp|PageDown|Home|End)$/.test(ev.key) && !(t && /^(INPUT|TEXTAREA)$/.test(t.tagName))) { hold.until = 0; return; }
+    if (/^(PageUp|PageDown|Home|End)$/.test(ev.key) && !(t && /^(INPUT|TEXTAREA)$/.test(t.tagName))) { stop(); return; }
     if (t && /^(INPUT|TEXTAREA)$/.test(t.tagName) && !ev.isComposing && Date.now() > hold.until) arm(t);
   }, true);
   document.addEventListener('input', function (ev) {
     if (Date.now() > hold.until || hold.el !== ev.target) arm(ev.target);
     else hold.until = Date.now() + 2500;
   }, true);
-  /* The person scrolls: the box is held from where they leave it. */
-  ['wheel', 'touchmove'].forEach(function (k) {
-    window.addEventListener(k, function () {
-      if (hold.el && Date.now() <= hold.until) setTimeout(function () { if (hold.el) hold.top = hold.el.getBoundingClientRect().top; }, 60);
-    }, {passive: true, capture: true});
+  /* The person scrolls: nothing is held any more - the page is theirs. */
+  ['wheel', 'touchstart', 'touchmove'].forEach(function (k) {
+    window.addEventListener(k, stop, {passive: true, capture: true});
   });
+  document.addEventListener('mousedown', function (ev) {
+    if (ev.target !== hold.el) stop();                  /* the scroll bar, or anything else */
+  }, true);
   document.addEventListener('focusout', function (ev) {
     if (ev.target !== hold.el) return;
     hold.el = null;
