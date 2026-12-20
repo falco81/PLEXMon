@@ -13963,6 +13963,26 @@
   "xs2239": {
    "source": "there is no such port",
    "text": "takový port tu není"
+  },
+  "xs2240": {
+   "source": "NetworkManager's default, else EUI-64 (default-or-eui64)",
+   "text": "Výchozí podle NetworkManageru, jinak EUI-64 (default-or-eui64)"
+  },
+  "xs2241": {
+   "source": "NetworkManager's default (default)",
+   "text": "Výchozí podle NetworkManageru (default)"
+  },
+  "xs2242": {
+   "source": "Every change shown first, old → new, with what it touches - nothing is done before you say so.",
+   "text": "Každá změna se nejdřív ukáže, staré → nové, i s tím, čeho se dotkne - nic se nestane, dokud to neodsouhlasíte."
+  },
+  "xs2243": {
+   "source": "Throw away what was changed here and show the network as it is set now.",
+   "text": "Zahodit, co se tu změnilo, a ukázat síť, jak je nastavená teď."
+  },
+  "xs2244": {
+   "source": "IPv6 address generation: stable-privacy, eui64, default-or-eui64 or default",
+   "text": "Tvorba IPv6 adresy: stable-privacy, eui64, default-or-eui64 nebo default"
   }
  },
  "patterns": {

@@ -4133,10 +4133,6 @@ input.nt-in{font-family:ui-monospace,Menlo,Consolas,monospace}
 .nt-presets{display:flex;gap:6px;flex-wrap:wrap}
 .nt-chip{appearance:none;border:1px solid var(--line);background:var(--panel2);color:var(--tx-dim);border-radius:99px;padding:3px 11px;font:inherit;font-size:12px;font-weight:600;cursor:pointer}
 .nt-chip.on{background:var(--info-bg);border-color:rgba(88,166,255,.55);color:var(--tx)}
-.nt-bar{position:sticky;bottom:10px;z-index:20;display:flex;gap:10px;align-items:center;padding:12px 16px;border-radius:14px;border:1px solid var(--line);
-  background:rgba(22,27,34,.96);backdrop-filter:blur(6px);box-shadow:0 10px 30px rgba(0,0,0,.45)}
-.nt-bar-t{flex:1;font-size:13px;color:var(--tx-dim)}
-.nt-bar.on{border-color:rgba(210,153,34,.55)} .nt-bar.on .nt-bar-t{color:var(--warn);font-weight:600}
 .nt-pend{display:grid;grid-template-columns:auto 1fr;gap:22px;align-items:start;margin-bottom:14px}
 .nt-pend.warn{border-color:rgba(210,153,34,.6);background:radial-gradient(120% 160% at 0% 0%,rgba(210,153,34,.14),transparent 55%),var(--panel)}
 .nt-pend.info{border-color:rgba(88,166,255,.5)} .nt-pend.ok{border-color:rgba(63,185,80,.5)} .nt-pend.crit{border-color:rgba(248,81,73,.5)}

@@ -4,6 +4,15 @@ Every version is a package in `release/` (the newest ten), signed with the
 release key; Settings → Upgrades offers a newer one by itself. The entries are
 read by Settings → Upgrades (*What changed*), so each starts `## X.Y.Z`.
 
+## 2.14.1 - 2026-12-20
+
+- **Settings → Network: the bar of the pane is the save bar of every other page** - its
+  buttons at the left (*Look at the change…*, then *Leave it as it is*), what is said after them;
+  below the end of the pane until something is changed, then stuck to the bottom. Before, it was a
+  bar of its own, always stuck to the bottom, its buttons at the right.
+- **IPv6, how the address is made, was empty** on a connection NetworkManager made with its own
+  default (`default`, `default-or-eui64`): both are shown and kept now.
+
 ## 2.14.0 - 2026-12-20
 
 New: **Settings → Network** - the network of the server changed from the page, the safe way.

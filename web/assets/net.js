@@ -80,6 +80,8 @@ function drawNet() {
     host.appendChild(nntEditor(c));
   }
   host.appendChild(nntBottom(d));
+  if (c) host.appendChild(nntBarEl());
+  nntBar();
   dressButtons(host);
   if (pn) pn.scrollTop = st;
 }
@@ -363,7 +365,8 @@ function nntEditor(c) {
   if (f.ipv6.method !== 'ignore' && f.ipv6.method !== 'disabled') {
     b6.appendChild(nntField('DNS servers (IPv6)', '', nntMulti(f.ipv6.dns, '2001:db8::53', function (v) { return NT_V6.test(v); }, 4)));
     if (f.ipv6.addr_gen) {
-      var ag = selectBox([['stable-privacy', txT('Stable, private (stable-privacy)')], ['eui64', txT('From the MAC address (EUI-64)')]], f.ipv6.addr_gen);
+      var ag = selectBox([['stable-privacy', txT('Stable, private (stable-privacy)')], ['eui64', txT('From the MAC address (EUI-64)')],
+                          ['default-or-eui64', txT('NetworkManager\'s default, else EUI-64 (default-or-eui64)')], ['default', txT('NetworkManager\'s default (default)')]], f.ipv6.addr_gen);
       ag.className = 'nt-in';
       ag.onchange = function () { f.ipv6.addr_gen = ag.value; nntBar(); };
       b6.appendChild(nntField('How the address is made', 'stable-privacy: the same on this network, not telling the MAC', ag));
@@ -454,31 +457,37 @@ function nntEditor(c) {
   cs.appendChild(nntField('Time to confirm', 'Then it goes back by itself', tsel));
   g2.appendChild(cs);
   wrap.appendChild(g2);
-  var bar = el('div', 'nt-bar');
-  bar.id = 'nt-bar';
-  var info = el('span', 'nt-bar-t', '');
-  bar.appendChild(info);
-  var reset = cmdButton('Leave it as it is', 'undo', '');
-  reset.onclick = function () { NET.f = JSON.parse(NET.orig); redraw(); };
-  bar.appendChild(reset);
-  var go = cmdButton('Look at the change…', 'check', 'primary');
-  go.onclick = nntPreview;
-  bar.appendChild(go);
-  wrap.appendChild(bar);
   setTimeout(nntBar, 0);
   return wrap;
+}
+/* The bar of the pane, as on every other page of Settings (2.14.1): the buttons at the left,
+   what is said after them; below the end of the pane until something is changed - then stuck
+   to the bottom (the classes of the save bar itself). */
+function nntBarEl() {
+  var bar = el('div', 'save-bar nt-bar');
+  bar.id = 'nt-bar';
+  var go = cmdButton('Look at the change…', 'check', 'primary');
+  go.onclick = nntPreview;
+  explain(go, 'Every change shown first, old → new, with what it touches - nothing is done before you say so.');
+  bar.appendChild(go);
+  var reset = cmdButton('Leave it as it is', 'undo', '');
+  reset.onclick = function () { NET.f = JSON.parse(NET.orig); drawNet(); };
+  explain(reset, 'Throw away what was changed here and show the network as it is set now.');
+  bar.appendChild(reset);
+  bar.appendChild(el('span', 'muted small nt-bar-t', ''));
+  return bar;
 }
 function nntBar() {
   var bar = $('nt-bar');
   if (!bar) return;
   var dirty = nntDirty(), bad = !!document.querySelector('#net-host input.bad');
   var running = NET.d && NET.d.pending && NET.d.pending.running;
-  bar.classList.toggle('on', dirty);
+  bar.classList.toggle('dirty', dirty);
   var t = bar.querySelector('.nt-bar-t');
-  t.textContent = txT(running ? 'A change is under way' : bad ? 'Something written is not right (red)' : dirty ? 'Changed, not used yet' : 'Nothing changed');
+  t.textContent = txT(running && dirty ? 'A change is under way' : bad ? 'Something written is not right (red)' : dirty ? 'Changed, not used yet' : '');
   var b = bar.querySelectorAll('button');
-  b[0].disabled = !dirty;
-  b[1].disabled = !dirty || bad || running;
+  b[0].disabled = !dirty || bad || running;
+  b[1].disabled = !dirty;
 }
 function nntClean() {
   var f = JSON.parse(JSON.stringify(NET.f));

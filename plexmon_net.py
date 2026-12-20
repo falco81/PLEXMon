@@ -389,8 +389,8 @@ def plan(body, cur):
     dns6 = [str(_ip(x, 6)) for x in v6.get('dns') or [] if x.strip()]
     ch('ipv6.dns', ','.join(dns6), _canon_list(f['ipv6.dns']), 'DNS servers (IPv6)')
     if v6.get('addr_gen') and f.get('ipv6.addr-gen-mode') is not None:
-        if v6['addr_gen'] not in ('stable-privacy', 'eui64'):
-            raise Bad('IPv6 address generation: stable-privacy or eui64')
+        if v6['addr_gen'] not in ('stable-privacy', 'eui64', 'default-or-eui64', 'default'):
+            raise Bad('IPv6 address generation: stable-privacy, eui64, default-or-eui64 or default')
         ch('ipv6.addr-gen-mode', v6['addr_gen'], f['ipv6.addr-gen-mode'], 'How the IPv6 address is made')
 
     if 'mtu' in body and f.get('802-3-ethernet.mtu') is not None:
