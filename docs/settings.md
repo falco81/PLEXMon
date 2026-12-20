@@ -153,3 +153,10 @@ The Insights tab (after Library integrity) and Settings → Notifications - who 
 how, transcoding, episodes from TVmaze, subtitles and audio, duplicates, new files read by
 ffprobe, a watchdog of Plex Media Server, its new version and caches; notifications by e-mail,
 Telegram or ntfy; Library integrity on a schedule. See [insights.md](insights.md).
+
+## Network (2.14.0)
+
+Settings → Network changes the address, the gateway, DNS, the search domains, IPv6, the MTU and a
+bond of two cards through NetworkManager - with a copy first, the change in a unit of its own,
+the gateway checked and a confirmation (on the new address) or a way back by itself. See
+[network.md](network.md).

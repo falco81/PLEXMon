@@ -58,7 +58,7 @@ from urllib.parse import parse_qs, urlparse
 
 import sqlite3
 
-__version__ = '2.13.0'
+__version__ = '2.14.0'
 # The oldest version this one may go back to (as otp's DOWNGRADE_FLOOR).
 DOWNGRADE_FLOOR = '2.0.0'
 
@@ -10426,6 +10426,74 @@ def _db_do(h):
     raise ApiError(400, 'no such thing to do')
 
 
+@route('GET', '/api/net')
+def _net(h):
+    """Settings → Network (2.14.0): NetworkManager's connections, as they are."""
+    h.me('fulladmin')
+    return NT.view(h.store, str(h.arg('host') or '')[:255])
+
+
+@route('POST', '/api/net')
+def _net_do(h):
+    s = h.me('fulladmin')
+    by = s['name']
+    b = h.body()
+    act = str(b.get('action') or '')
+    try:
+        if act in ('preview', 'apply'):
+            return NT.apply(h.store, by, dict(b.get('change') or {}, preview=act == 'preview'),
+                            str(b.get('host') or '')[:255])
+        if act == 'status':
+            return {'pending': NT.pending_view()}
+        if act == 'confirm':
+            got = NT.confirm(str(b.get('id') or ''), None, by)
+            h.store.add_event('network', '%s confirmed the change of the network' % by, who=by)
+            return got
+        if act == 'undo':
+            got = NT.undo_now(str(b.get('id') or ''))
+            h.store.add_event('network', '%s let the change of the network go back' % by, 'warn', who=by)
+            return got
+        if act == 'port-up':
+            return NT.port_up(h.store, by, str(b.get('uuid') or ''))
+    except ValueError as e:
+        raise ApiError(400, str(e))
+    raise ApiError(400, 'no such action')
+
+
+@route('GET', '/api/net/backup')
+def _net_backup(h):
+    h.me('fulladmin')
+    name = os.path.basename(h.arg('name') or '')
+    p = NT.ndir() / 'backups' / name
+    if not re.match(r'^net-\d{8}-\d{6}\.tar\.gz$', name) or not p.is_file():
+        raise ApiError(404, 'there is no backup %s' % name)
+    h.send_file(str(p), name, 'application/gzip')
+
+
+@route('GET', '/api/net/confirm')
+def _net_confirm_look(h):
+    """No sign-in: the page on the new address has none yet. The link's own secret is the key -
+    and all it can do is keep a change that is reached on that very address."""
+    p = NT.pending_view()
+    tok = NT._read('pending.json') or {}
+    if not p or p['id'] != str(h.arg('id') or '') or not secrets.compare_digest(
+            str(h.arg('token') or ''), str(tok.get('token') or '')):
+        raise ApiError(404, 'there is no such change waiting')
+    return {'id': p['id'], 'state': p['state'], 'said': p['said'], 'at': p['at'],
+            'confirm_s': p['confirm_s'], 'name': p['name']}
+
+
+@route('POST', '/api/net/confirm')
+def _net_confirm(h):
+    b = h.body()
+    try:
+        got = NT.confirm(str(b.get('id') or ''), str(b.get('token') or ''), 'the link')
+    except ValueError as e:
+        raise ApiError(400, str(e))
+    h.store.add_event('network', 'the change of the network was confirmed on its new address')
+    return got
+
+
 @route('GET', '/api/insights')
 def _insights(h):
     """Insights (2.12.0): part = overview | watching | health | newfiles."""
@@ -12028,7 +12096,7 @@ class Admin(object):
             # nothing on a schedule - the upgrade and the look for a new version go on.
             maint = bool(maintenance_now(self.store).get('on'))
             for fn in (upgrade_tick, online_tick) + (() if maint else (acme_tick,)) + \
-                    (HX.tick, selinux_tick, osroots_tick):
+                    (HX.tick, selinux_tick, osroots_tick, NT.tick):
                 try:
                     fn(self.store)
                 except Exception as e:                  # noqa: BLE001
@@ -13433,6 +13501,8 @@ import plexmon_integrity as IX  # noqa: E402
 IX.bind(sys.modules[__name__], HX, PX)
 import plexmon_insights as NX  # noqa: E402
 NX.bind(sys.modules[__name__], HX, PX, IX)
+import plexmon_net as NT  # noqa: E402
+NT.bind(sys.modules[__name__], HX)
 
 
 def build_parser():

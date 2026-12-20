@@ -980,6 +980,7 @@ function showPane(name) {
   if (name === 'db' && typeof loadDb === 'function') loadDb();
   if (name === 'backup' && typeof loadRbackup === 'function') loadRbackup();
   if (name === 'notify' && typeof loadNotify === 'function') loadNotify();
+  if (name === 'net' && typeof loadNet === 'function') loadNet(true);
   if (name === 'web') { loadWeb(); osrLoad(); }
   if (name === 'selinux') loadSelinux(); else if (typeof sePoll === 'function') sePoll(false);
   markDirtyCount();

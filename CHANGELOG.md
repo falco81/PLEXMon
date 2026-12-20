@@ -4,6 +4,31 @@ Every version is a package in `release/` (the newest ten), signed with the
 release key; Settings → Upgrades offers a newer one by itself. The entries are
 read by Settings → Upgrades (*What changed*), so each starts `## X.Y.Z`.
 
+## 2.14.0 - 2026-12-20
+
+New: **Settings → Network** - the network of the server changed from the page, the safe way.
+
+- What is set and what is live: the host name (shown only), the connection that carries the
+  network, its IPv4 and IPv6 addresses, the gateway, DNS, the search domains, the MTU.
+- Changed per NetworkManager connection: IPv4 fixed or from DHCP (addresses, gateway, DNS, search
+  domains, DNS of DHCP or not), IPv6 (off, link-local, SLAAC, DHCPv6, fixed - addresses, gateway,
+  DNS, how the address is made), the MTU; for a bond (active-backup) the preferred card, when it
+  goes back to it, miimon, updelay (with presets for the switch's STP) and downdelay; a port of the
+  bond activated again. Always `nmcli con mod` - never a file written by hand.
+- Every value checked before anything is done (an address with its prefix, the gateway in its
+  network, DNS names, multiples of miimon...); a preview of every change, old → new, and what it
+  would leave behind: firewall rules, nginx, Plex's own network settings or DNS names with the old
+  address; DHCP: the router chooses.
+- The net under every change: a copy of NetworkManager's connections first (the last 15, to
+  download); the change in a systemd unit of its own, independent of the page and of plexmon; the
+  gateway must answer within 15 s or everything goes back at once; what may cut the page off (an
+  address, the gateway, DHCP, the MTU, the preferred card) must be confirmed within the time chosen
+  (2 min by default) - on the new address when it is a new one (a page of its own there, no
+  sign-in needed, the link's own secret) - or it goes back by itself; a change left half-done by a
+  restart of the machine is put back when plexmon starts. A connection not in use is only changed,
+  never brought up.
+- Every change in Events and in *Changes made here*.
+
 ## 2.13.0 - 2026-12-20
 
 New: **Insights → Network** - a bond of two network cards (active-backup) watched.

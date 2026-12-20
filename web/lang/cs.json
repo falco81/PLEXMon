@@ -13315,6 +13315,654 @@
   "xs2077": {
    "source": "One more message when the network has stayed on the backup card this long.",
    "text": "Ještě jedna zpráva, když síť zůstane na záložní kartě takhle dlouho."
+  },
+  "xs2078": {
+   "source": "The network of this server: its address, the gateway, DNS, IPv6, the MTU, a bond of two cards - changed with a net under it, put back by itself unless confirmed.",
+   "text": "Síť tohoto serveru: jeho adresa, brána, DNS, IPv6, MTU, bond dvou karet - měněno s pojistkou, bez potvrzení se samo vrátí."
+  },
+  "xs2079": {
+   "source": "The network of this server as NetworkManager keeps it: the address, the gateway, DNS, the\n        search domains, IPv6, the MTU and a bond of two cards. A change is made the safe way: a copy of the\n        connections first, the change in a unit of its own, the gateway asked - and what could cut this page off\n        must be confirmed from a browser (on the new address when it is a new one), or it goes back by itself.",
+   "text": "Síť tohoto serveru, jak ji drží NetworkManager: adresa, brána, DNS, vyhledávací domény, IPv6, MTU a bond dvou karet. Změna se dělá bezpečně: nejdřív záloha připojení, změna ve vlastní jednotce, ověření brány - a co by mohlo tuto stránku odříznout, se musí potvrdit z prohlížeče (na nové adrese, je-li nová), jinak se samo vrátí."
+  },
+  "xs2080": {
+   "source": "The network is not set here",
+   "text": "Síť se tu nenastavuje"
+  },
+  "xs2081": {
+   "source": "NetworkManager (nmcli) is not on this machine",
+   "text": "NetworkManager (nmcli) na tomto stroji není"
+  },
+  "xs2082": {
+   "source": "NetworkManager is not running",
+   "text": "NetworkManager neběží"
+  },
+  "xs2083": {
+   "source": "host name",
+   "text": "název stroje"
+  },
+  "xs2084": {
+   "source": "Shown only: plexmon keeps its own data (certificates, settings of the web) under the host name - it is changed on the server, with hostnamectl, and plexmon restarted.",
+   "text": "Jen zobrazeno: plexmon pod názvem stroje drží svá data (certifikáty, nastavení webu) - mění se na serveru přes hostnamectl a s restartem plexmonu."
+  },
+  "xs2085": {
+   "source": "IPv4",
+   "text": "IPv4"
+  },
+  "xs2086": {
+   "source": "IPv6",
+   "text": "IPv6"
+  },
+  "xs2087": {
+   "source": "MTU",
+   "text": "MTU"
+  },
+  "xs2088": {
+   "source": "DNS",
+   "text": "DNS"
+  },
+  "xs2089": {
+   "source": "Gateway",
+   "text": "Brána"
+  },
+  "xs2090": {
+   "source": "Search domains",
+   "text": "Vyhledávací domény"
+  },
+  "xs2091": {
+   "source": "This page is open on",
+   "text": "Tato stránka je otevřená na"
+  },
+  "xs2092": {
+   "source": "not in use",
+   "text": "nepoužívá se"
+  },
+  "xs2093": {
+   "source": "Leave the changes not used?",
+   "text": "Zahodit nepoužité změny?"
+  },
+  "xs2094": {
+   "source": "Fixed address",
+   "text": "Pevná adresa"
+  },
+  "xs2095": {
+   "source": "From DHCP",
+   "text": "Z DHCP"
+  },
+  "xs2096": {
+   "source": "The address, the gateway and DNS written here.",
+   "text": "Adresa, brána a DNS zapsané tady."
+  },
+  "xs2097": {
+   "source": "The router gives the address - set a reservation for the MAC there, or the address may change.",
+   "text": "Adresu přidělí router - nastavte tam rezervaci na MAC, jinak se adresa může změnit."
+  },
+  "xs2098": {
+   "source": "Addresses",
+   "text": "Adresy"
+  },
+  "xs2099": {
+   "source": "With the prefix: 192.168.40.24/24",
+   "text": "S prefixem: 192.168.40.24/24"
+  },
+  "xs2100": {
+   "source": "The router, in the same network",
+   "text": "Router, ve stejné síti"
+  },
+  "xs2101": {
+   "source": "Only the DNS servers below, not those of DHCP",
+   "text": "Jen DNS servery níže, ne ty z DHCP"
+  },
+  "xs2102": {
+   "source": "In order - the first one asked first",
+   "text": "V pořadí - první se ptá jako první"
+  },
+  "xs2103": {
+   "source": "A short name is looked for in them: plex → plex.falco81.net",
+   "text": "Krátký název se v nich hledá: plex → plex.falco81.net"
+  },
+  "xs2104": {
+   "source": "another",
+   "text": "další"
+  },
+  "xs2105": {
+   "source": "Link-local only (fe80::)",
+   "text": "Jen link-local (fe80::)"
+  },
+  "xs2106": {
+   "source": "Automatic (SLAAC, router advertisements)",
+   "text": "Automaticky (SLAAC, ohlášení routeru)"
+  },
+  "xs2107": {
+   "source": "DHCPv6",
+   "text": "DHCPv6"
+  },
+  "xs2108": {
+   "source": "How the address is had",
+   "text": "Jak se adresa získá"
+  },
+  "xs2109": {
+   "source": "With the prefix: 2001:db8::24/64",
+   "text": "S prefixem: 2001:db8::24/64"
+  },
+  "xs2110": {
+   "source": "DNS servers (IPv6)",
+   "text": "DNS servery (IPv6)"
+  },
+  "xs2111": {
+   "source": "How the address is made",
+   "text": "Jak se adresa tvoří"
+  },
+  "xs2112": {
+   "source": "Stable, private (stable-privacy)",
+   "text": "Stálá, soukromá (stable-privacy)"
+  },
+  "xs2113": {
+   "source": "From the MAC address (EUI-64)",
+   "text": "Z MAC adresy (EUI-64)"
+  },
+  "xs2114": {
+   "source": "stable-privacy: the same on this network, not telling the MAC",
+   "text": "stable-privacy: v této síti stále stejná, neprozrazuje MAC"
+  },
+  "xs2115": {
+   "source": "The bond",
+   "text": "Bond"
+  },
+  "xs2116": {
+   "source": "Make it preferred",
+   "text": "Nastavit jako preferovanou"
+  },
+  "xs2117": {
+   "source": "Preferred",
+   "text": "Preferovaná"
+  },
+  "xs2118": {
+   "source": "Not active",
+   "text": "Neaktivní"
+  },
+  "xs2119": {
+   "source": "Activate it again",
+   "text": "Znovu aktivovat"
+  },
+  "xs2120": {
+   "source": "None - it stays on the card it went over to",
+   "text": "Žádná - zůstane na kartě, na kterou přešla"
+  },
+  "xs2121": {
+   "source": "Carries the network whenever it is ready",
+   "text": "Nese síť, kdykoli je připravená"
+  },
+  "xs2122": {
+   "source": "Back to the preferred card",
+   "text": "Návrat na preferovanou kartu"
+  },
+  "xs2123": {
+   "source": "As soon as it is ready (always)",
+   "text": "Hned, jak je připravená (always)"
+  },
+  "xs2124": {
+   "source": "Only when it is faster (better)",
+   "text": "Jen když je rychlejší (better)"
+  },
+  "xs2125": {
+   "source": "Only when the other one fails (failure)",
+   "text": "Jen když ta druhá selže (failure)"
+  },
+  "xs2126": {
+   "source": "Link looked at every (ms)",
+   "text": "Linka se kontroluje každých (ms)"
+  },
+  "xs2127": {
+   "source": "miimon - 100 is usual",
+   "text": "miimon - obvykle 100"
+  },
+  "xs2128": {
+   "source": "A card back is used after (ms)",
+   "text": "Vrácená karta se použije po (ms)"
+  },
+  "xs2129": {
+   "source": "updelay - a multiple of the look at the link",
+   "text": "updelay - násobek kontroly linky"
+  },
+  "xs2130": {
+   "source": "A card lost is left after (ms)",
+   "text": "Ztracená karta se opustí po (ms)"
+  },
+  "xs2131": {
+   "source": "downdelay - 0: at once",
+   "text": "downdelay - 0: hned"
+  },
+  "xs2132": {
+   "source": "The ports of the switch as edge / PortFast",
+   "text": "Porty switche jako edge / PortFast"
+  },
+  "xs2133": {
+   "source": "Edge / PortFast, a moment to settle",
+   "text": "Edge / PortFast, chvilka na ustálení"
+  },
+  "xs2134": {
+   "source": "RSTP without edge ports",
+   "text": "RSTP bez edge portů"
+  },
+  "xs2135": {
+   "source": "Classic STP without PortFast - the port forwards only after ~30 s",
+   "text": "Klasické STP bez PortFast - port přeposílá až po ~30 s"
+  },
+  "xs2136": {
+   "source": "The mode (active-backup) and the MAC address of the bond are left as they are.",
+   "text": "Režim (active-backup) a MAC adresa bondu zůstávají, jak jsou."
+  },
+  "xs2137": {
+   "source": "Automatic",
+   "text": "Automaticky"
+  },
+  "xs2138": {
+   "source": "9000 (jumbo)",
+   "text": "9000 (jumbo)"
+  },
+  "xs2139": {
+   "source": "Other",
+   "text": "Jiné"
+  },
+  "xs2140": {
+   "source": "Only where every switch and card on the way takes jumbo frames",
+   "text": "Jen tam, kde jumbo rámce zvládne každý switch a karta po cestě"
+  },
+  "xs2141": {
+   "source": "The net under a change",
+   "text": "Pojistka pod změnou"
+  },
+  "xs2142": {
+   "source": "A copy of NetworkManager's connections is put aside.",
+   "text": "Připojení NetworkManageru se zazálohují."
+  },
+  "xs2143": {
+   "source": "The change runs in a unit of its own - finished or put back, whatever happens to this page.",
+   "text": "Změna běží ve vlastní jednotce - dokončí se, nebo vrátí, ať se s touto stránkou stane cokoli."
+  },
+  "xs2144": {
+   "source": "The gateway must answer within 15 s - otherwise everything goes back at once.",
+   "text": "Brána musí odpovědět do 15 s - jinak se vše hned vrátí."
+  },
+  "xs2145": {
+   "source": "What may cut this page off (an address, the gateway, DHCP, the MTU, the preferred card) must be confirmed - on the new address when it is a new one.",
+   "text": "Co může tuto stránku odříznout (adresa, brána, DHCP, MTU, preferovaná karta), se musí potvrdit - na nové adrese, je-li nová."
+  },
+  "xs2146": {
+   "source": "Time to confirm",
+   "text": "Čas na potvrzení"
+  },
+  "xs2147": {
+   "source": "Then it goes back by itself",
+   "text": "Pak se samo vrátí"
+  },
+  "xs2148": {
+   "source": "2 min",
+   "text": "2 min"
+  },
+  "xs2149": {
+   "source": "3 min",
+   "text": "3 min"
+  },
+  "xs2150": {
+   "source": "5 min",
+   "text": "5 min"
+  },
+  "xs2151": {
+   "source": "10 min",
+   "text": "10 min"
+  },
+  "xs2152": {
+   "source": "60 s",
+   "text": "60 s"
+  },
+  "xs2153": {
+   "source": "Look at the change…",
+   "text": "Prohlédnout změnu…"
+  },
+  "xs2154": {
+   "source": "A change is under way",
+   "text": "Probíhá změna"
+  },
+  "xs2155": {
+   "source": "Something written is not right (red)",
+   "text": "Něco zapsaného není v pořádku (červeně)"
+  },
+  "xs2156": {
+   "source": "Changed, not used yet",
+   "text": "Změněno, zatím nepoužito"
+  },
+  "xs2157": {
+   "source": "Nothing changed",
+   "text": "Nic se nezměnilo"
+  },
+  "xs2158": {
+   "source": "Use this change of the network?",
+   "text": "Použít tuto změnu sítě?"
+  },
+  "xs2159": {
+   "source": "It may cut this page off - so it must be confirmed",
+   "text": "Může odříznout tuto stránku - proto se musí potvrdit"
+  },
+  "xs2160": {
+   "source": "It does not touch how this page reaches the server",
+   "text": "Nemění to, jak se tato stránka dostane k serveru"
+  },
+  "xs2161": {
+   "source": "Kept as soon as the gateway answers; the copy of the connections is kept all the same.",
+   "text": "Zůstane, jakmile odpoví brána; záloha připojení se pořídí i tak."
+  },
+  "xs2162": {
+   "source": "The page moves to the new address",
+   "text": "Stránka se přesune na novou adresu"
+  },
+  "xs2163": {
+   "source": "This page will not reach the server on the old one. A link to open the new address is shown here - say yes there.",
+   "text": "Na staré adrese už tato stránka server nezastihne. Tady se ukáže odkaz na novou adresu - potvrďte to tam."
+  },
+  "xs2164": {
+   "source": "Use it",
+   "text": "Použít"
+  },
+  "xs2165": {
+   "source": "The change starts",
+   "text": "Změna začíná"
+  },
+  "xs2166": {
+   "source": "The change is being made",
+   "text": "Změna se provádí"
+  },
+  "xs2167": {
+   "source": "Is the gateway answering?",
+   "text": "Odpovídá brána?"
+  },
+  "xs2168": {
+   "source": "Does it work? Confirm it",
+   "text": "Funguje to? Potvrďte to"
+  },
+  "xs2169": {
+   "source": "The change stays",
+   "text": "Změna zůstává"
+  },
+  "xs2170": {
+   "source": "The change could not be made - nothing changed",
+   "text": "Změnu nešlo provést - nic se nezměnilo"
+  },
+  "xs2171": {
+   "source": "Put back: the gateway did not answer",
+   "text": "Vráceno: brána neodpověděla"
+  },
+  "xs2172": {
+   "source": "Put back: not confirmed in time",
+   "text": "Vráceno: nepotvrzeno včas"
+  },
+  "xs2173": {
+   "source": "Put back when asked",
+   "text": "Vráceno na žádost"
+  },
+  "xs2174": {
+   "source": "Put back when plexmon started",
+   "text": "Vráceno při startu plexmonu"
+  },
+  "xs2175": {
+   "source": "Everything works from where you are? Then keep it. Not confirmed, the network goes back as it was when the time runs out - by itself, whatever happens to this page.",
+   "text": "Odkud jste, funguje vše? Pak to ponechte. Bez potvrzení se síť po vypršení času vrátí, jak byla - sama, ať se s touto stránkou stane cokoli."
+  },
+  "xs2176": {
+   "source": "The new address must say yes",
+   "text": "Potvrdit musí nová adresa"
+  },
+  "xs2177": {
+   "source": "This page is on the old address. Open the new one - it asks you there:",
+   "text": "Tato stránka je na staré adrese. Otevřete novou - zeptá se vás tam:"
+  },
+  "xs2178": {
+   "source": "It works - keep it",
+   "text": "Funguje - ponechat"
+  },
+  "xs2179": {
+   "source": "Put it back now",
+   "text": "Vrátit hned"
+  },
+  "xs2180": {
+   "source": "What was done, step by step",
+   "text": "Co se dělo, krok po kroku"
+  },
+  "xs2181": {
+   "source": "The new network setting stays",
+   "text": "Nové nastavení sítě zůstává"
+  },
+  "xs2182": {
+   "source": "The network is back as it was",
+   "text": "Síť je zpět, jak byla"
+  },
+  "xs2183": {
+   "source": "Changes made here",
+   "text": "Změny provedené tady"
+  },
+  "xs2184": {
+   "source": "None yet.",
+   "text": "Zatím žádné."
+  },
+  "xs2185": {
+   "source": "not made",
+   "text": "neprovedeno"
+  },
+  "xs2186": {
+   "source": "put back - gateway",
+   "text": "vráceno - brána"
+  },
+  "xs2187": {
+   "source": "put back - not confirmed",
+   "text": "vráceno - nepotvrzeno"
+  },
+  "xs2188": {
+   "source": "put back at start",
+   "text": "vráceno při startu"
+  },
+  "xs2189": {
+   "source": "Copies of the connections",
+   "text": "Zálohy připojení"
+  },
+  "xs2190": {
+   "source": "Taken before every change: /etc/NetworkManager/system-connections, the firewall, resolv.conf - the last fifteen. To put one back: tar xzf … -C / on the server, nmcli con reload.",
+   "text": "Pořizují se před každou změnou: /etc/NetworkManager/system-connections, firewall, resolv.conf - posledních patnáct. Obnova: na serveru tar xzf … -C / a nmcli con reload."
+  },
+  "xs2191": {
+   "source": "Every connection of NetworkManager",
+   "text": "Všechna připojení NetworkManageru"
+  },
+  "xs2192": {
+   "source": "Device",
+   "text": "Zařízení"
+  },
+  "xs2193": {
+   "source": "Starts by itself",
+   "text": "Startuje samo"
+  },
+  "xs2194": {
+   "source": "This connection is not in use: it is only changed, never brought up - up, it could take a card away from what carries the network now.",
+   "text": "Toto připojení se nepoužívá: jen se upraví, nikdy se neaktivuje - aktivované by mohlo vzít kartu tomu, co teď nese síť."
+  },
+  "xs2195": {
+   "source": "IPv4 addresses",
+   "text": "IPv4 adresy"
+  },
+  "xs2196": {
+   "source": "IPv4 gateway",
+   "text": "IPv4 brána"
+  },
+  "xs2197": {
+   "source": "IPv4: how the address is had",
+   "text": "IPv4: jak se adresa získá"
+  },
+  "xs2198": {
+   "source": "DNS servers (IPv4)",
+   "text": "DNS servery (IPv4)"
+  },
+  "xs2199": {
+   "source": "Only the DNS servers given here (not the DHCP ones)",
+   "text": "Jen DNS servery zadané tady (ne z DHCP)"
+  },
+  "xs2200": {
+   "source": "IPv6: how the address is had",
+   "text": "IPv6: jak se adresa získá"
+  },
+  "xs2201": {
+   "source": "IPv6 addresses",
+   "text": "IPv6 adresy"
+  },
+  "xs2202": {
+   "source": "IPv6 gateway",
+   "text": "IPv6 brána"
+  },
+  "xs2203": {
+   "source": "How the IPv6 address is made",
+   "text": "Jak se tvoří IPv6 adresa"
+  },
+  "xs2204": {
+   "source": "Bond: the preferred card",
+   "text": "Bond: preferovaná karta"
+  },
+  "xs2205": {
+   "source": "Bond: back to the preferred card",
+   "text": "Bond: návrat na preferovanou kartu"
+  },
+  "xs2206": {
+   "source": "Bond: the link looked at every (ms)",
+   "text": "Bond: kontrola linky každých (ms)"
+  },
+  "xs2207": {
+   "source": "Bond: a card back is used after (ms)",
+   "text": "Bond: vrácená karta se použije po (ms)"
+  },
+  "xs2208": {
+   "source": "Bond: a card lost is left after (ms)",
+   "text": "Bond: ztracená karta se opustí po (ms)"
+  },
+  "xs2209": {
+   "source": "The router chooses the address",
+   "text": "Adresu vybere router"
+  },
+  "xs2210": {
+   "source": "Which one is not known beforehand: set a reservation for this server at the router first, then confirm the change on the address it gives (see the router, or the console of the server: ip -br addr).",
+   "text": "Kterou, není předem známo: nejdřív na routeru nastavte rezervaci pro tento server, pak změnu potvrďte na adrese, kterou dá (viz router, nebo konzole serveru: ip -br addr)."
+  },
+  "xs2211": {
+   "source": "The firewall has rules with the old address or network",
+   "text": "Firewall má pravidla se starou adresou nebo sítí"
+  },
+  "xs2212": {
+   "source": "Put the new one in after the change, or what they let in stops at the old one.",
+   "text": "Po změně tam dejte novou, jinak to, co pouštějí, zůstane na staré."
+  },
+  "xs2213": {
+   "source": "nginx names the old address",
+   "text": "nginx uvádí starou adresu"
+  },
+  "xs2214": {
+   "source": "A listen on the old address answers no more - the Plex address and these pages with it.",
+   "text": "listen na staré adrese už neodpoví - a s ní ani adresa Plexu a tyto stránky."
+  },
+  "xs2215": {
+   "source": "Plex Media Server's own settings name the old address or network",
+   "text": "Vlastní nastavení Plex Media Serveru uvádí starou adresu nebo síť"
+  },
+  "xs2216": {
+   "source": "Plex → Settings → Network: the LAN networks, the networks allowed without signing in, custom server addresses.",
+   "text": "Plex → Nastavení → Síť: sítě LAN, sítě povolené bez přihlášení, vlastní adresy serveru."
+  },
+  "xs2217": {
+   "source": "DNS names still lead to the old address",
+   "text": "DNS názvy stále vedou na starou adresu"
+  },
+  "xs2218": {
+   "source": "Change the record (A) at the DNS server - until then the name leads nowhere. Confirm the change on the new address itself.",
+   "text": "Změňte záznam (A) na DNS serveru - do té doby název nikam nevede. Změnu potvrďte přímo na nové adrese."
+  },
+  "xs2219": {
+   "source": "confirmed - the new setting stays",
+   "text": "potvrzeno - nové nastavení zůstává"
+  },
+  "xs2220": {
+   "source": "it is put back",
+   "text": "vrací se"
+  },
+  "xs2221": {
+   "source": "nothing is different from what is set now",
+   "text": "nic se neliší od současného nastavení"
+  },
+  "xs2222": {
+   "source": "a change of the network is under way - confirm it or let it go back first",
+   "text": "probíhá změna sítě - nejdřív ji potvrďte, nebo nechte vrátit"
+  },
+  "xs2223": {
+   "source": "there is no such connection that can be changed here",
+   "text": "takové připojení tu změnit nejde"
+  },
+  "xs2224": {
+   "source": "IPv4: manual or automatic (DHCP)",
+   "text": "IPv4: ručně nebo automaticky (DHCP)"
+  },
+  "xs2225": {
+   "source": "IPv4: at least one address, with its prefix",
+   "text": "IPv4: aspoň jedna adresa s prefixem"
+  },
+  "xs2226": {
+   "source": "the gateway cannot be the server's own address",
+   "text": "brána nemůže být vlastní adresa serveru"
+  },
+  "xs2227": {
+   "source": "IPv4 cannot be switched off on the connection this page is reached by",
+   "text": "IPv4 nejde vypnout na připojení, přes které se k této stránce dostáváte"
+  },
+  "xs2228": {
+   "source": "six DNS servers at most",
+   "text": "nejvýš šest DNS serverů"
+  },
+  "xs2229": {
+   "source": "IPv6: off, link-local only, automatic (SLAAC), DHCPv6 or manual",
+   "text": "IPv6: vypnuto, jen link-local, automaticky (SLAAC), DHCPv6 nebo ručně"
+  },
+  "xs2230": {
+   "source": "IPv6 manual: at least one address, with its prefix",
+   "text": "IPv6 ručně: aspoň jedna adresa s prefixem"
+  },
+  "xs2231": {
+   "source": "MTU: automatic, or 576 to 9216",
+   "text": "MTU: automaticky, nebo 576 až 9216"
+  },
+  "xs2232": {
+   "source": "only a bond in active-backup is changed here",
+   "text": "tady se mění jen bond v režimu active-backup"
+  },
+  "xs2233": {
+   "source": "back to the preferred card: always, better or failure",
+   "text": "návrat na preferovanou kartu: always, better nebo failure"
+  },
+  "xs2234": {
+   "source": "the link is looked at every 10 to 10000 ms",
+   "text": "linka se kontroluje každých 10 až 10000 ms"
+  },
+  "xs2235": {
+   "source": "the time to confirm: 60 to 600 s",
+   "text": "čas na potvrzení: 60 až 600 s"
+  },
+  "xs2236": {
+   "source": "there is no such change waiting",
+   "text": "žádná taková změna nečeká"
+  },
+  "xs2237": {
+   "source": "this link is not the one of the change",
+   "text": "tento odkaz nepatří k té změně"
+  },
+  "xs2238": {
+   "source": "nothing is waiting to be put back",
+   "text": "nic nečeká na vrácení"
+  },
+  "xs2239": {
+   "source": "there is no such port",
+   "text": "takový port tu není"
   }
  },
  "patterns": {
@@ -16449,6 +17097,74 @@
   "xp0400": {
    "source": "has run on {0}, the backup card, for {1} min",
    "text": "běží na {0}, záložní kartě, už {1} min"
+  },
+  "xp0401": {
+   "source": "{0} is not an IPv4 address with its prefix, like 192.168.40.24/24",
+   "text": "{0} není IPv4 adresa s prefixem, třeba 192.168.40.24/24"
+  },
+  "xp0402": {
+   "source": "{0}: the prefix is missing - 192.168.40.24/24",
+   "text": "{0}: chybí prefix - 192.168.40.24/24"
+  },
+  "xp0403": {
+   "source": "{0}: a prefix from /8 to /32",
+   "text": "{0}: prefix od /8 do /32"
+  },
+  "xp0404": {
+   "source": "{0} cannot be the address of the server",
+   "text": "{0} nemůže být adresa serveru"
+  },
+  "xp0405": {
+   "source": "{0} is the address of the network itself or its broadcast",
+   "text": "{0} je adresa samotné sítě nebo její broadcast"
+  },
+  "xp0406": {
+   "source": "{0} is not an IPv6 address with its prefix, like 2001:db8::24/64",
+   "text": "{0} není IPv6 adresa s prefixem, třeba 2001:db8::24/64"
+  },
+  "xp0407": {
+   "source": "{0}: the prefix is missing - 2001:db8::24/64",
+   "text": "{0}: chybí prefix - 2001:db8::24/64"
+  },
+  "xp0408": {
+   "source": "{0} is not an IP address",
+   "text": "{0} není IP adresa"
+  },
+  "xp0409": {
+   "source": "{0} is not an IPv{1} address",
+   "text": "{0} není IPv{1} adresa"
+  },
+  "xp0410": {
+   "source": "the gateway {0} is not in the network of any address ({1})",
+   "text": "brána {0} není v síti žádné z adres ({1})"
+  },
+  "xp0411": {
+   "source": "{0} is not a domain name",
+   "text": "{0} není doménové jméno"
+  },
+  "xp0412": {
+   "source": "{0} is not a card of this bond ({1})",
+   "text": "{0} není karta tohoto bondu ({1})"
+  },
+  "xp0413": {
+   "source": "{0}: 0 to 600000 ms, a multiple of {1} (the look at the link)",
+   "text": "{0}: 0 až 600000 ms, násobek {1} (kontroly linky)"
+  },
+  "xp0414": {
+   "source": "the change is not waiting for a yes ({0})",
+   "text": "změna nečeká na potvrzení ({0})"
+  },
+  "xp0415": {
+   "source": "{0} carries the network now",
+   "text": "{0} teď nese síť"
+  },
+  "xp0416": {
+   "source": "{0} is activated",
+   "text": "{0} je aktivovaná"
+  },
+  "xp0417": {
+   "source": "After the change you have {0} to say it works. Not confirmed, it goes back by itself.",
+   "text": "Po změně máte {0} na potvrzení, že to funguje. Bez potvrzení se to samo vrátí."
   }
  },
  "rich": {

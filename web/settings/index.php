@@ -302,12 +302,25 @@ if (isset($_GET['api'])) {
         echo $body ?: json_encode(['ok' => false, 'error' => 'the daemon is not answering']);
         exit;
     }
-    if (($what === 'db-file' || $what === 'rbackup-download' || $what === 'integrity-package') && !$post) {
+    if ($what === 'net-confirm') {
+        /* Settings → Network (2.14.0): the page on a NEW address has nobody signed in yet. The
+           change's own secret (in the link) is the key; all it can do is keep a change that is
+           reached on that very address. */
+        if ($post) {
+            $b = json_decode((string) file_get_contents('php://input'), true);
+            pm_relay('/api/net/confirm', 'POST', ['id' => (string) ($b['id'] ?? ''), 'token' => (string) ($b['token'] ?? '')], 20.0);
+        } else {
+            pm_relay('/api/net/confirm?' . http_build_query(['id' => (string) ($_GET['id'] ?? ''),
+                                                              'token' => (string) ($_GET['token'] ?? '')]), 'GET', null, 20.0);
+        }
+        exit;
+    }
+    if (($what === 'db-file' || $what === 'rbackup-download' || $what === 'integrity-package' || $what === 'net-backup') && !$post) {
         /* A copy or a backup, as a download - passed through a lump at a time. */
         $q = $_GET;
         unset($q['api']);
         $path = ($what === 'db-file' ? '/api/db/file' : ($what === 'integrity-package'
-            ? '/api/integrity/package' : '/api/rbackup/download'))
+            ? '/api/integrity/package' : ($what === 'net-backup' ? '/api/net/backup' : '/api/rbackup/download')))
             . ($q ? '?' . http_build_query($q) : '');
         [$status, $body] = pm_pipe($path, '', 3600.0);
         if ($status !== 200) {
@@ -343,6 +356,7 @@ if (isset($_GET['api'])) {
         'passkey-state' => '/api/auth/passkey/state', 'passkeys' => '/api/auth/passkeys',
         'load' => '/api/load', 'tasks' => '/api/tasks', 'selinux' => '/api/selinux',
         'osroots' => '/api/osroots', 'integrity' => '/api/integrity', 'insights' => '/api/insights',
+        'net' => '/api/net',
     ];
     $writes = [
         'settings' => '/api/settings', 'users' => '/api/users', 'sessions' => '/api/sessions',
@@ -356,6 +370,7 @@ if (isset($_GET['api'])) {
         'passkey-begin' => '/api/auth/passkey/begin', 'passkey-register' => '/api/auth/passkey/register',
         'passkeys' => '/api/auth/passkeys', 'tasks' => '/api/tasks', 'selinux' => '/api/selinux',
         'osroots' => '/api/osroots', 'integrity' => '/api/integrity', 'insights' => '/api/insights',
+        'net' => '/api/net',
     ];
     if ($post) {
         if (!isset($writes[$what])) {
@@ -678,6 +693,7 @@ if ($me && ($_COOKIE['plexmon_lang'] ?? '') !== $lang) {
     <button type="button" class="fulladmin-only" data-pane="acme" data-icon="lock" title="The certificate ordered from Let's Encrypt (or another ACME CA) and renewed by itself.">Automatic certificates</button>
     <div class="ctl-group">The machine</div>
     <button type="button" class="fulladmin-only" data-pane="proxy" data-icon="globe" title="An HTTP proxy - used only by what you switch on: upgrades, system updates, ACME, the DNS API, Plex Discover, the ratings.">Proxy</button>
+    <button type="button" class="fulladmin-only" data-pane="net" data-icon="net" title="The network of this server: its address, the gateway, DNS, IPv6, the MTU, a bond of two cards - changed with a net under it, put back by itself unless confirmed.">Network</button>
     <button type="button" class="fulladmin-only" data-pane="time" data-icon="clock" title="The clock of this server: chrony, its time servers, how far off it is, the time zone.">Time</button>
     <button type="button" class="fulladmin-only" data-pane="power" data-icon="power" title="Restart or switch off this server - now, or a restart on a schedule.">Restart and power off</button>
     <button type="button" class="fulladmin-only" data-pane="selinux" data-icon="shield" title="SELinux on this server: how it is, what plexmon needs of it, and the way to enforcing.">SELinux</button>
@@ -899,6 +915,14 @@ plexmon --upgrade-status                   # an upgrade started on these pages</
         was refused. On the server: plexmon --selinux-check.</p></div>
     <div id="se-host"></div>
   </div>
+  <div class="ctl-pane" id="pane-net" hidden>
+    <div class="ctl-head"><h2 class="ctl-title">Network</h2>
+      <p class="ctl-lede">The network of this server as NetworkManager keeps it: the address, the gateway, DNS, the
+        search domains, IPv6, the MTU and a bond of two cards. A change is made the safe way: a copy of the
+        connections first, the change in a unit of its own, the gateway asked - and what could cut this page off
+        must be confirmed from a browser (on the new address when it is a new one), or it goes back by itself.</p></div>
+    <div id="net-host"></div>
+  </div>
   <div class="ctl-pane" id="pane-time" hidden>
     <div class="ctl-head"><h2 class="ctl-title">Time</h2>
       <p class="ctl-lede">The clock of this server, kept with chrony: how far off it is, which servers it
@@ -1014,6 +1038,7 @@ var PHP_SAFETY = <?= ($me['role'] ?? '') === 'fulladmin' ? json_encode(pm_php_sa
 <script nonce="<?= h($nonce) ?>" src="<?= h($base) ?>assets/cols.js?v=<?= h(PM_VERSION) ?>"></script>
 <script nonce="<?= h($nonce) ?>" src="<?= h($base) ?>assets/admin.js?v=<?= h(PM_VERSION) ?>"></script>
 <script nonce="<?= h($nonce) ?>" src="<?= h($base) ?>assets/host.js?v=<?= h(PM_VERSION . '-' . (int) @filemtime(dirname(__DIR__) . '/assets/host.js')) ?>"></script>
+<script nonce="<?= h($nonce) ?>" src="<?= h($base) ?>assets/net.js?v=<?= h(PM_VERSION . '-' . (int) @filemtime(dirname(__DIR__) . '/assets/net.js')) ?>"></script>
 <script nonce="<?= h($nonce) ?>" src="<?= h($base) ?>assets/insights.js?v=<?= h(PM_VERSION . '-' . (int) @filemtime(dirname(__DIR__) . '/assets/insights.js')) ?>"></script>
 <script nonce="<?= h($nonce) ?>" src="<?= h($base) ?>assets/integrity.js?v=<?= h(PM_VERSION . '-' . (int) @filemtime(dirname(__DIR__) . '/assets/integrity.js')) ?>"></script>
 <script nonce="<?= h($nonce) ?>" src="<?= h($base) ?>assets/plexlib.js?v=<?= h(PM_VERSION . '-' . (int) @filemtime(dirname(__DIR__) . '/assets/plexlib.js')) ?>"></script>
