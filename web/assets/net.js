@@ -290,7 +290,9 @@ function nntPortLive(iface, st) {
   sp.appendChild(noI18n(el('span', 'nt-sp-r mono', '')));
   w.appendChild(sp);
   var ch = el('div', 'nt-chart');
-  ch.innerHTML = '<svg aria-hidden="true"></svg><span class="nt-chart-max mono"></span><span class="nt-chart-k"><i class="d"></i>' + htmlText(txT('download')) + ' <i class="u"></i>' + htmlText(txT('upload')) + '</span>';
+  /* the scale and the key in a row of their own above the plot - never over the lines (2.14.4) */
+  ch.innerHTML = '<div class="nt-chart-h"><span class="nt-chart-max mono"></span><span class="nt-chart-k"><i class="d"></i>' + htmlText(txT('download'))
+    + ' <i class="u"></i>' + htmlText(txT('upload')) + '</span></div><svg aria-hidden="true"></svg>';
   w.appendChild(ch);
   nntPortPaint(w, (NET.stats || {})[iface] || st);
   return w;
@@ -322,7 +324,7 @@ function nntPortPaint(w, st) {
 }
 function nntChart(box, h, cls) {
   var svg = box.querySelector('svg');
-  var W = Math.max(120, box.clientWidth || 240), H = 74, n = 60;
+  var W = Math.max(120, svg.clientWidth || box.clientWidth || 240), H = Math.max(30, svg.clientHeight || 56), n = 60;
   svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
   var pts = h.slice(-n), max = 1024;
   pts.forEach(function (p) { max = Math.max(max, p.rx, p.tx); });

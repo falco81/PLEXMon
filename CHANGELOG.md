@@ -4,6 +4,11 @@ Every version is a package in `release/` (the newest ten), signed with the
 release key; Settings → Upgrades offers a newer one by itself. The entries are
 read by Settings → Upgrades (*What changed*), so each starts `## X.Y.Z`.
 
+## 2.14.4 - 2026-12-23
+
+- **Settings → Network → the bond: the chart of each card no longer draws over its own words** -
+  the scale and the key (download, upload) are in a row of their own above the plot.
+
 ## 2.14.3 - 2026-12-23
 
 - **Settings → Network → the bond: each card live.** Its RJ45 port drawn with the two LEDs of a
