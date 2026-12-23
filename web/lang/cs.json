@@ -13983,6 +13983,34 @@
   "xs2244": {
    "source": "IPv6 address generation: stable-privacy, eui64, default-or-eui64 or default",
    "text": "Tvorba IPv6 adresy: stable-privacy, eui64, default-or-eui64 nebo default"
+  },
+  "xs2245": {
+   "source": "download",
+   "text": "stahování"
+  },
+  "xs2246": {
+   "source": "upload",
+   "text": "odesílání"
+  },
+  "xs2247": {
+   "source": "link up",
+   "text": "linka připojená"
+  },
+  "xs2248": {
+   "source": "link down",
+   "text": "bez linky"
+  },
+  "xs2249": {
+   "source": "full duplex",
+   "text": "plný duplex"
+  },
+  "xs2250": {
+   "source": "half duplex",
+   "text": "poloviční duplex"
+  },
+  "xs2251": {
+   "source": "the card is not there",
+   "text": "karta tu není"
   }
  },
  "patterns": {

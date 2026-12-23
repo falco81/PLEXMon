@@ -243,12 +243,43 @@ def view(store, host=''):
                     ports.append(dict(p, iface=pf.get('connection.interface-name') or p['device']))
             item['ports'] = ports
             item['runtime'] = bond_runtime(f.get('connection.interface-name') or c['device'])
+            item['stats'] = port_stats([p['iface'] for p in ports if p.get('iface')])
         edit.append(item)
     edit.sort(key=lambda x: (not x['main'], not x['active'], x['name']))
     return {'nm': True, 'conns': conns, 'editable': edit, 'devices': devs, 'live': lv,
             'main_dev': main_dev, 'host': socket.gethostname(), 'fqdn': socket.getfqdn(),
             'pending': pending_view(), 'backups': backups(), 'page_host': host,
             'history': (_read('history.json', []) or [])[:30]}
+
+
+def port_stats(names):
+    """Link, speed, duplex and the bytes moved of each card named - only read from /sys."""
+    base = os.path.join(str(getattr(A, 'LOAD_SYS', '/sys')), 'class/net')
+    out = {}
+    for n in names[:8]:
+        n = n.strip()
+        if not re.match(r'^[A-Za-z0-9_.:-]{1,15}$', n):
+            continue
+        d = os.path.join(base, n)
+        if not os.path.isdir(d):
+            out[n] = {'there': False}
+            continue
+
+        def rd(k):
+            try:
+                with open(os.path.join(d, k)) as f:
+                    return f.read().strip()
+            except OSError:
+                return ''
+        sp = rd('speed')
+        car = rd('carrier')
+        rx, tx = rd('statistics/rx_bytes'), rd('statistics/tx_bytes')
+        out[n] = {'there': True, 'up': car == '1', 'state': rd('operstate'),
+                  'speed': int(sp) if sp.lstrip('-').isdigit() and int(sp) > 0 and car == '1' else None,
+                  'duplex': rd('duplex') if car == '1' else '', 'mac': rd('address'),
+                  'rx': int(rx) if rx.isdigit() else None, 'tx': int(tx) if tx.isdigit() else None,
+                  'usb': '/usb' in os.path.realpath(os.path.join(d, 'device')) if os.path.exists(os.path.join(d, 'device')) else False}
+    return out
 
 
 def bond_runtime(name):

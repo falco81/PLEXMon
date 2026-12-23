@@ -58,7 +58,7 @@ from urllib.parse import parse_qs, urlparse
 
 import sqlite3
 
-__version__ = '2.14.2'
+__version__ = '2.14.3'
 # The oldest version this one may go back to (as otp's DOWNGRADE_FLOOR).
 DOWNGRADE_FLOOR = '2.0.0'
 
@@ -6649,7 +6649,7 @@ def _load_raw():
     return raw
 
 
-LOAD_SYS = '/sys'                # the tests point it at a sysfs of their own
+LOAD_SYS = os.environ.get('PLEXMON_SYS', '/sys')   # the tests point it at a sysfs of their own
 LOAD_DETAIL = {'at': 0.0, 'raw': None, 'out': None}
 
 
@@ -10430,6 +10430,10 @@ def _db_do(h):
 def _net(h):
     """Settings → Network (2.14.0): NetworkManager's connections, as they are."""
     h.me('fulladmin')
+    if h.arg('part') == 'ports':
+        # the cards of a bond as they are this moment: link, speed, the bytes they moved -
+        # asked every two seconds while Settings → Network is open (2.14.3)
+        return {'ports': NT.port_stats(str(h.arg('ifs') or '').split(',')), 'at': time.time()}
     return NT.view(h.store, str(h.arg('host') or '')[:255])
 
 

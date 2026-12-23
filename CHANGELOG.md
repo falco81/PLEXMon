@@ -4,6 +4,16 @@ Every version is a package in `release/` (the newest ten), signed with the
 release key; Settings → Upgrades offers a newer one by itself. The entries are
 read by Settings → Upgrades (*What changed*), so each starts `## X.Y.Z`.
 
+## 2.14.3 - 2026-12-23
+
+- **Settings → Network → the bond: each card live.** Its RJ45 port drawn with the two LEDs of a
+  real card - the link lit in the colour of the speed it negotiated (violet 10G, blue 2.5/5G,
+  amber 1G, green 100M, dark with no link), activity blinking while traffic flows - its speed and
+  duplex, the download and upload now, and beside it a chart of both over the last two minutes.
+  Read from /sys/class/net every two seconds while the pane is open (carrier, speed, duplex,
+  rx/tx bytes), drawn in place: nothing typed on the page is touched. A card that loses its link
+  says so at once.
+
 ## 2.14.2 - 2026-12-20
 
 - **Settings went blank on a scroll right after typing** (Network, and every other page of

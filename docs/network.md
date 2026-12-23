@@ -13,6 +13,10 @@ careful person makes it over SSH - with a net under it, which this page cannot f
   (`ip`, `/etc/resolv.conf`), the MTU, and the address this page is open on.
 - Every connection of NetworkManager, its device, whether it is active and starts by itself.
 - *Changes made here* and the copies taken before each of them.
+- For a bond, each card live (2.14.3): its port with the link LED in the colour of its speed
+  (violet 10G, blue 2.5/5G, amber 1G, green 100M) and the activity LED blinking with traffic, its
+  speed and duplex, and a chart of download and upload over the last two minutes - from
+  `/sys/class/net` every two seconds while the pane is open.
 
 ## What can be changed
 

@@ -81,6 +81,7 @@ function drawNet() {
   }
   host.appendChild(nntBottom(d));
   if (c) host.appendChild(nntBarEl());
+  if (!NET.ptimer) nntPortsTick();
   nntBar();
   dressButtons(host);
   if (pn) pn.scrollTop = st;
@@ -261,6 +262,107 @@ function nntPicker(d) {
   return nav;
 }
 
+/* ---- a card of the bond, live (2.14.3): its RJ45 port with the link and activity LEDs as on
+   the card itself - the link lit in the colour of its speed, activity blinking with traffic -
+   its speed, and beside it the download and upload of the last two minutes. Read from
+   /sys/class/net every two seconds while this pane is open, drawn in place. */
+NET.hist = NET.hist || {};
+NET.last = NET.last || {};
+function nntSpeedCls(st) { return !st || !st.up || !st.speed ? '' : st.speed >= 10000 ? 'p' : st.speed >= 2500 ? 'b' : st.speed >= 1000 ? 'a' : 'g'; }
+function nntSpeedWords(v) { return !v ? '–' : v >= 1000 ? String(v / 1000).replace('.', numDecimal()) + ' Gb/s' : v + ' Mb/s'; }
+function nntJack() {
+  var pins = '';
+  for (var i = 0; i < 8; i++) pins += '<rect x="' + (25 + i * 6.6) + '" y="26" width="3.2" height="12" rx="1" fill="#d8b04c"/>';
+  return '<svg viewBox="0 0 100 84" class="ntj" aria-hidden="true"><rect x="2" y="2" width="96" height="80" rx="7" fill="#c9ced6"/>'
+    + '<rect x="5" y="5" width="90" height="74" rx="5" fill="#9aa1ab"/>'
+    + '<rect class="led ntj-link" x="9" y="9" width="18" height="10" rx="2"/><rect class="led ntj-act" x="73" y="9" width="18" height="10" rx="2"/>'
+    + '<path d="M17 24h66v36H62v10H38V60H17z" fill="#14181e"/>' + pins + '</svg>';
+}
+function nntPortLive(iface, st) {
+  var w = el('div', 'nt-live');
+  w.dataset.if = iface;
+  var j = el('div', 'nt-jack');
+  j.innerHTML = nntJack();
+  w.appendChild(j);
+  var sp = el('div', 'nt-sp');
+  sp.appendChild(noI18n(el('b', '', '–')));
+  sp.appendChild(el('span', 'nt-sp-l', ''));
+  sp.appendChild(noI18n(el('span', 'nt-sp-r mono', '')));
+  w.appendChild(sp);
+  var ch = el('div', 'nt-chart');
+  ch.innerHTML = '<svg aria-hidden="true"></svg><span class="nt-chart-max mono"></span><span class="nt-chart-k"><i class="d"></i>' + htmlText(txT('download')) + ' <i class="u"></i>' + htmlText(txT('upload')) + '</span>';
+  w.appendChild(ch);
+  nntPortPaint(w, (NET.stats || {})[iface] || st);
+  return w;
+}
+function nntRate(v) { return v == null ? '–' : bytes(v) + '/s'; }
+function nntPortPaint(w, st) {
+  st = st || {};
+  var cls = nntSpeedCls(st), h = NET.hist[w.dataset.if] || [], last = h[h.length - 1];
+  var busyNow = last && (last.rx + last.tx) > 2048;
+  var link = w.querySelector('.ntj-link'), act = w.querySelector('.ntj-act');
+  link.setAttribute('class', 'led ntj-link' + (cls ? ' ' + cls + ' glow' : ''));
+  act.setAttribute('class', 'led ntj-act' + (st.up ? ' y glow' + (busyNow ? ' blink' : '') : ''));
+  w.classList.toggle('down', !st.up);
+  w.querySelector('.nt-sp b').textContent = st.up ? nntSpeedWords(st.speed) : '–';
+  w.querySelector('.nt-sp b').className = 'c-' + (cls || 'x');
+  w.querySelector('.nt-sp-l').textContent = st.there === false ? txT('the card is not there') : st.up ? txT('link up') + (st.duplex ? ' · ' + txT(st.duplex + ' duplex') : '') : txT('link down');
+  w.querySelector('.nt-sp-r').textContent = last ? '↓ ' + nntRate(last.rx) + '  ↑ ' + nntRate(last.tx) : '';
+  nntChart(w.querySelector('.nt-chart'), h, cls);
+  /* the line under it follows the link too: a card that lost it says so at once */
+  var said = w.parentNode && w.parentNode.querySelector('.nx-nic-state');
+  if (said && st.there !== undefined) {
+    if (!said.dataset.was) said.dataset.was = said.className + '|' + said.textContent;
+    var was = said.dataset.was.split('|');
+    if (st.there === false || st.up === false) {
+      said.className = 'nx-nic-state crit';
+      said.textContent = txT(st.there === false ? 'Not there - unplugged?' : 'No link');
+    } else { said.className = was[0]; said.textContent = was[1]; }
+  }
+}
+function nntChart(box, h, cls) {
+  var svg = box.querySelector('svg');
+  var W = Math.max(120, box.clientWidth || 240), H = 74, n = 60;
+  svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
+  var pts = h.slice(-n), max = 1024;
+  pts.forEach(function (p) { max = Math.max(max, p.rx, p.tx); });
+  var x = function (i) { return W - (pts.length - 1 - i) * (W / (n - 1)); };
+  var y = function (v) { return H - 3 - (H - 10) * v / max; };
+  var line = function (k) { return pts.map(function (p, i) { return (i ? 'L' : 'M') + x(i).toFixed(1) + ' ' + y(p[k]).toFixed(1); }).join(' '); };
+  var grid = '';
+  for (var g = 1; g <= 3; g++) grid += '<line x1="0" x2="' + W + '" y1="' + (H - 3 - (H - 10) * g / 3).toFixed(1) + '" y2="' + (H - 3 - (H - 10) * g / 3).toFixed(1) + '" class="g"/>';
+  var out = grid;
+  if (pts.length > 1) {
+    out += '<path class="da" d="' + line('rx') + ' L' + x(pts.length - 1).toFixed(1) + ' ' + (H - 3) + ' L' + x(0).toFixed(1) + ' ' + (H - 3) + ' Z"/>';
+    out += '<path class="dl" d="' + line('rx') + '"/><path class="ul" d="' + line('tx') + '"/>';
+  }
+  svg.innerHTML = out;
+  box.querySelector('.nt-chart-max').textContent = pts.length > 1 ? nntRate(max) : '';
+}
+function nntPortsTick() {
+  clearTimeout(NET.ptimer);
+  NET.ptimer = null;
+  if (TAB !== 'settings' || PANE !== 'net' || document.hidden) { NET.ptimer = setTimeout(nntPortsTick, 4000); return; }
+  var ws = Array.prototype.slice.call(document.querySelectorAll('#net-host .nt-live'));
+  if (!ws.length) { NET.ptimer = setTimeout(nntPortsTick, 4000); return; }
+  var ifs = ws.map(function (w) { return w.dataset.if; });
+  api('net&part=ports&ifs=' + encodeURIComponent(ifs.join(','))).then(function (r) {
+    Object.keys(r.ports || {}).forEach(function (k) {
+      var st = r.ports[k], lst = NET.last[k];
+      if (st.rx != null && lst && r.at > lst.at && st.rx >= lst.rx && st.tx >= lst.tx) {
+        var dt = r.at - lst.at;
+        (NET.hist[k] = NET.hist[k] || []).push({rx: (st.rx - lst.rx) / dt, tx: (st.tx - lst.tx) / dt});
+        if (NET.hist[k].length > 90) NET.hist[k].shift();
+      }
+      if (st.rx != null) NET.last[k] = {rx: st.rx, tx: st.tx, at: r.at};
+      NET.stats = NET.stats || {};
+      NET.stats[k] = st;
+    });
+    ws.forEach(function (w) { if (w.isConnected) nntPortPaint(w, NET.stats[w.dataset.if]); });
+    NET.ptimer = setTimeout(nntPortsTick, 2000);
+  }).catch(function () { NET.ptimer = setTimeout(nntPortsTick, 5000); });
+}
+
 /* ---- the form ---------------------------------------------------------------------------- */
 function nntSeg(opts, now, set) {
   var s = el('div', 'nx-seg nt-seg');
@@ -391,7 +493,10 @@ function nntEditor(c) {
       if (f.bond.primary === p.iface) hd.appendChild(el('span', 'tag violet', 'preferred'));
       x.appendChild(hd);
       x.appendChild(noI18n(el('span', 'muted small', p.name)));
-      x.appendChild(el('span', 'nx-nic-state ' + (on ? 'ok' : p.active ? 'info' : 'crit'), on ? 'Carries the network' : p.active ? 'Ready, standing by' : 'Not active'));
+      var stt = (c.stats || {})[p.iface] || {};
+      x.appendChild(nntPortLive(p.iface, stt));
+      x.appendChild(el('span', 'nx-nic-state ' + (on ? 'ok' : stt.there === false || stt.up === false ? 'crit' : p.active ? 'info' : 'crit'),
+        on ? 'Carries the network' : stt.there === false ? 'Not there - unplugged?' : stt.up === false ? 'No link' : p.active ? 'Ready, standing by' : 'Not active'));
       var acts = el('div', 'btnrow');
       var mk = cmdButton(f.bond.primary === p.iface ? 'Preferred' : 'Make it preferred', 'star', 'small');
       mk.disabled = f.bond.primary === p.iface;
