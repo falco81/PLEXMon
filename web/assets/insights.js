@@ -1085,7 +1085,7 @@ function nxLibHero(title, lede) {
 /* ---- Duplicates ------------------------------------------------------------------- */
 function nxDups(body) {
   var lib = NX.d && NX.d.library;
-  body.appendChild(nxLibHero('The same thing more than once', 'A film or an episode in more than one version, and a film twice in one library on the same match. The version worth keeping is marked: the highest resolution, then the highest bit rate. Nothing is deleted here - only shown.'));
+  body.appendChild(nxLibHero('The same thing more than once', 'A film or an episode in more than one version, and a film twice in one library on the same match. The version worth keeping is marked: the highest resolution, then the highest bit rate. A version not wanted can be deleted by Plex at once, or marked here and deleted by hand with a script of rm lines.'));
   if (!lib) { body.appendChild(nxEmpty('copy', 'Not looked through yet', '')); return; }
   var dups = lib.dups || [], twins = lib.twins || [];
   body.appendChild(nxTiles([
@@ -1103,6 +1103,7 @@ function nxDups(body) {
     body.appendChild(ok);
     return;
   }
+  body.appendChild(nxMarksCard());
   if (dups.length) {
     var c1 = nxCard('In more than one version', 'copy');
     nxPaged(c1, 'dups', dups, function (d) {
@@ -1125,7 +1126,9 @@ function nxDups(body) {
         top.appendChild(el('span', 'tag ' + (v.keep ? 'ok' : 'dim'), v.keep ? 'keep' : 'spare'));
         c.appendChild(top);
         c.appendChild(noI18n(el('span', 'nx-ver-s', [v.res, (v.codec || '').toUpperCase(), (v.audio || '').toUpperCase(), v.bitrate ? (v.bitrate / 1000).toFixed(1) + ' Mb/s' : '', v.bytes ? bytes(v.bytes) : ''].filter(Boolean).join(' · '))));
+        if (v.optimized) c.appendChild(el('span', 'tag info nx-opt', 'a copy Plex made (Optimize)'));
         c.appendChild(noI18n(el('span', 'mono ix-file muted', v.file)));
+        if (v.id != null && d.md != null) c.appendChild(nxDupActs(d, v));
         vs.appendChild(c);
       });
       x.appendChild(vs);
@@ -1147,6 +1150,110 @@ function nxDups(body) {
     }, {per: 15, placeholder: 'Find a film…', text: function (t) { return t.items[0].title; }});
     body.appendChild(c2);
   }
+}
+
+/* Deleting a version (2.14.5): by Plex at once (it removes the file and the version, the
+   other versions stay), or only marked here - the marks become a script of rm lines to paste
+   into a shell by hand. One version of each item always stays. */
+function nxMarked(id) { return (NX.d && NX.d.dup_marks || []).some(function (m) { return m.media === id; }); }
+function nxDupActs(d, v) {
+  var row = el('div', 'nx-ver-a');
+  var on = nxMarked(v.id);
+  var mk = cmdButton(on ? 'Marked to delete' : 'Mark to delete', on ? 'check' : 'flag', 'small' + (on ? ' nx-marked' : ''));
+  explain(mk, 'Only remembered here - nothing is deleted. The marked files become a script of rm lines to copy at the top of this page.');
+  mk.onclick = function () {
+    busy(mk, true);
+    api('insights', {action: 'dup-mark', md: d.md, media: v.id, on: on ? 0 : 1}).then(function (x) {
+      NX.d.dup_marks = x.dup_marks || [];
+      nxDrawBody();
+    }).catch(function (e) { busy(mk, false); oops(e); });
+  };
+  row.appendChild(mk);
+  var del = cmdButton('Delete through Plex', 'trash', 'small danger');
+  explain(del, 'Plex deletes this file from the disk and the version from the library at once. Plex has to allow deleting media (Settings → Library).');
+  del.onclick = function () { nxDupDelete(d, v); };
+  row.appendChild(del);
+  return row;
+}
+function nxDupDelete(d, v) {
+  var name = d.show ? d.show + ' · ' + nxSE(d.s, d.e) + ' · ' + d.title : d.title;
+  var keep = d.versions.filter(function (x) { return x.id !== v.id; });
+  modal('Delete this version through Plex?', function (body) {
+    var p = el('p', 'note', 'Plex deletes the file from the disk and the version from the library. The other versions stay. This cannot be taken back.');
+    body.appendChild(p);
+    var box = el('div', 'nx-del-box');
+    box.appendChild(el('b', 'crit-t', 'Deleted'));
+    box.appendChild(noI18n(el('span', '', name)));
+    box.appendChild(noI18n(el('span', 'mono ix-file', v.file + (v.bytes ? '  ·  ' + bytes(v.bytes) : ''))));
+    box.appendChild(el('b', 'ok-t', keep.length > 1 ? 'Stay' : 'Stays'));
+    keep.forEach(function (k) { box.appendChild(noI18n(el('span', 'mono ix-file', k.file + (k.bytes ? '  ·  ' + bytes(k.bytes) : '')))); });
+    body.appendChild(box);
+    if (v.keep) body.appendChild(el('p', 'warn-t small', 'This is the version marked to keep - the best of them by resolution and bit rate.'));
+    body.appendChild(el('p', 'muted small', 'Before it, plexmon asks Plex once more that another version is there and readable, and that nobody is watching it. The disk of the file wakes up.'));
+  }, [
+    {words: 'No, leave it', close: true},
+    {words: 'Delete the file', cls: 'danger', icon: 'trash', close: true, go: function () {
+      api('insights', {action: 'dup-delete', md: d.md, media: v.id, file: v.file}).then(function (x) {
+        toast(x.message, 'good');
+        nxLoad();
+      }).catch(oops);
+    }}
+  ], 'medium');
+}
+function nxMarksCard() {
+  var marks = NX.d && NX.d.dup_marks || [];
+  var wrap = el('div');
+  if (!marks.length) return wrap;
+  var c = nxCard('Marked to delete', 'flag');
+  c.classList.add('nx-marks');
+  var total = marks.reduce(function (a, m) { return a + (m.bytes || 0); }, 0);
+  var p = el('p', 'muted small');
+  p.appendChild(noI18n(el('b', '', num(marks.length) + ' · ' + bytes(total) + ' ')));
+  p.appendChild(el('span', '', 'Nothing is deleted by plexmon - the script below deletes them when you paste it into a root shell on the server.'));
+  c.appendChild(p);
+  var l = el('div', 'nx-marks-l');
+  marks.forEach(function (m) {
+    var r = el('div', 'nx-row');
+    r.appendChild(nxIcon('flag', 15));
+    var b = el('div', 'nx-row-b');
+    b.appendChild(noI18n(el('b', '', m.title)));
+    b.appendChild(noI18n(el('span', 'mono ix-file muted', m.file + (m.bytes ? '  ·  ' + bytes(m.bytes) : ''))));
+    r.appendChild(b);
+    var x = cmdButton('Unmark', 'close', 'small');
+    x.onclick = function () {
+      api('insights', {action: 'dup-mark', md: m.md, media: m.media, on: 0}).then(function (y) { NX.d.dup_marks = y.dup_marks || []; nxDrawBody(); }).catch(oops);
+    };
+    r.appendChild(x);
+    l.appendChild(r);
+  });
+  c.appendChild(l);
+  var acts = el('div', 'btnrow');
+  var sc = cmdButton('Show the script', 'terminal', 'primary');
+  sc.onclick = function () {
+    busy(sc, true);
+    api('insights', {action: 'dup-script'}).then(function (x) {
+      busy(sc, false);
+      modal('The script to delete them', function (body) {
+        body.appendChild(el('p', 'muted small', 'Check each path, then paste it into a root shell on the server. Afterwards let Plex scan the library and empty its trash, or look the library through again here - the marks of deleted files go away by themselves.'));
+        var pre = noI18n(el('pre', 'nx-script mono', x.script));
+        body.appendChild(pre);
+      }, [
+        {words: 'Close', close: true},
+        {words: 'Copy', cls: 'primary', icon: 'copy', go: function (b) { copyText(x.script, b, 'the script is copied'); }}
+      ], 'large');
+    }).catch(function (e) { busy(sc, false); oops(e); });
+  };
+  acts.appendChild(sc);
+  var cl = cmdButton('Unmark all', 'close', '');
+  cl.onclick = function () {
+    confirmThen('Unmark all?', htmlText('Only the marks go - no file is touched.'), 'Unmark all', function () {
+      api('insights', {action: 'dup-unmark-all'}).then(function (y) { NX.d.dup_marks = []; toast(y.message, 'good'); nxDrawBody(); }).catch(oops);
+    }, false);
+  };
+  acts.appendChild(cl);
+  c.appendChild(acts);
+  wrap.appendChild(c);
+  return wrap;
 }
 
 /* ---- New files -------------------------------------------------------------------- */

@@ -14011,6 +14011,150 @@
   "xs2251": {
    "source": "the card is not there",
    "text": "karta tu není"
+  },
+  "xs2252": {
+   "source": "A film or an episode in more than one version, and a film twice in one library on the same match. The version worth keeping is marked: the highest resolution, then the highest bit rate. A version not wanted can be deleted by Plex at once, or marked here and deleted by hand with a script of rm lines.",
+   "text": "Film nebo díl ve více verzích a film dvakrát v jedné knihovně na stejné shodě. Verze, kterou stojí za to nechat, je označená: nejvyšší rozlišení, pak nejvyšší datový tok. Nechtěnou verzi může hned smazat Plex, nebo ji tu označíte a smažete ručně skriptem s příkazy rm."
+  },
+  "xs2253": {
+   "source": "a copy Plex made (Optimize)",
+   "text": "kopie, kterou udělal Plex (Optimalizovat)"
+  },
+  "xs2254": {
+   "source": "Marked to delete",
+   "text": "Označeno ke smazání"
+  },
+  "xs2255": {
+   "source": "Mark to delete",
+   "text": "Označit ke smazání"
+  },
+  "xs2256": {
+   "source": "Delete through Plex",
+   "text": "Smazat přes Plex"
+  },
+  "xs2257": {
+   "source": "Only remembered here - nothing is deleted. The marked files become a script of rm lines to copy at the top of this page.",
+   "text": "Jen se zapamatuje - nic se nesmaže. Z označených souborů vznikne nahoře na stránce skript s příkazy rm ke zkopírování."
+  },
+  "xs2258": {
+   "source": "Plex deletes this file from the disk and the version from the library at once. Plex has to allow deleting media (Settings → Library).",
+   "text": "Plex hned smaže tento soubor z disku a verzi z knihovny. Plex musí mít povolené mazání médií (Nastavení → Knihovna)."
+  },
+  "xs2259": {
+   "source": "Delete this version through Plex?",
+   "text": "Smazat tuto verzi přes Plex?"
+  },
+  "xs2260": {
+   "source": "Plex deletes the file from the disk and the version from the library. The other versions stay. This cannot be taken back.",
+   "text": "Plex smaže soubor z disku a verzi z knihovny. Ostatní verze zůstanou. Nejde to vrátit."
+  },
+  "xs2261": {
+   "source": "Deleted",
+   "text": "Smaže se"
+  },
+  "xs2262": {
+   "source": "Stay",
+   "text": "Zůstanou"
+  },
+  "xs2263": {
+   "source": "Stays",
+   "text": "Zůstane"
+  },
+  "xs2264": {
+   "source": "This is the version marked to keep - the best of them by resolution and bit rate.",
+   "text": "Tohle je verze označená k ponechání - nejlepší z nich podle rozlišení a datového toku."
+  },
+  "xs2265": {
+   "source": "Before it, plexmon asks Plex once more that another version is there and readable, and that nobody is watching it. The disk of the file wakes up.",
+   "text": "Předtím se plexmon Plexu ještě jednou zeptá, že jiná verze existuje a jde přečíst a že se na položku nikdo nedívá. Disk se souborem se probudí."
+  },
+  "xs2266": {
+   "source": "Delete the file",
+   "text": "Smazat soubor"
+  },
+  "xs2267": {
+   "source": "Nothing is deleted by plexmon - the script below deletes them when you paste it into a root shell on the server.",
+   "text": "Plexmon nic nemaže - smaže je skript níže, až ho vložíte do root shellu na serveru."
+  },
+  "xs2268": {
+   "source": "Unmark",
+   "text": "Zrušit označení"
+  },
+  "xs2269": {
+   "source": "Show the script",
+   "text": "Ukázat skript"
+  },
+  "xs2270": {
+   "source": "The script to delete them",
+   "text": "Skript ke smazání"
+  },
+  "xs2271": {
+   "source": "Check each path, then paste it into a root shell on the server. Afterwards let Plex scan the library and empty its trash, or look the library through again here - the marks of deleted files go away by themselves.",
+   "text": "Zkontrolujte každou cestu a pak skript vložte do root shellu na serveru. Potom nechte Plex prohledat knihovnu a vysypat koš, nebo tu knihovnu prověřte znovu - označení smazaných souborů zmizí sama."
+  },
+  "xs2272": {
+   "source": "Unmark all",
+   "text": "Zrušit všechna označení"
+  },
+  "xs2273": {
+   "source": "Unmark all?",
+   "text": "Zrušit všechna označení?"
+  },
+  "xs2274": {
+   "source": "Only the marks go - no file is touched.",
+   "text": "Zmizí jen označení - žádného souboru se to nedotkne."
+  },
+  "xs2275": {
+   "source": "the script is copied",
+   "text": "skript je zkopírovaný"
+  },
+  "xs2276": {
+   "source": "no file is marked any more",
+   "text": "žádný soubor už není označený"
+  },
+  "xs2277": {
+   "source": "Plex does not allow deleting media - turn on Settings → Library → \"Allow media deletion\" in Plex, then try again",
+   "text": "Plex nepovoluje mazání médií - zapněte v Plexu Nastavení → Knihovna → „Povolit mazání médií“ a zkuste to znovu"
+  },
+  "xs2278": {
+   "source": "Plex did not say whether it allows deleting media - nothing deleted",
+   "text": "Plex neřekl, jestli povoluje mazání médií - nic se nesmazalo"
+  },
+  "xs2279": {
+   "source": "Plex does not know the item any more - look the library through again",
+   "text": "Plex položku už nezná - prověřte knihovnu znovu"
+  },
+  "xs2280": {
+   "source": "that version is not in Plex any more - look the library through again",
+   "text": "ta verze už v Plexu není - prověřte knihovnu znovu"
+  },
+  "xs2281": {
+   "source": "the version is not the file shown any more - look the library through again",
+   "text": "verze už není ten zobrazený soubor - prověřte knihovnu znovu"
+  },
+  "xs2282": {
+   "source": "it is the only version of the item - it is not deleted here",
+   "text": "je to jediná verze položky - tady se nemaže"
+  },
+  "xs2283": {
+   "source": "no other version of the item is there and readable just now - nothing deleted",
+   "text": "žádná jiná verze položky teď není dostupná a čitelná - nic se nesmazalo"
+  },
+  "xs2284": {
+   "source": "the item is being played just now - try when it is over",
+   "text": "položka se právě přehrává - zkuste to, až skončí"
+  },
+  "xs2285": {
+   "source": "the item is not among the duplicates any more - look the library through again",
+   "text": "položka už mezi duplicitami není - prověřte knihovnu znovu"
+  },
+  "xs2286": {
+   "source": "that version is not there any more - look the library through again",
+   "text": "ta verze už tu není - prověřte knihovnu znovu"
+  },
+  "xs2287": {
+   "source": "every other version of it is marked already - one has to stay",
+   "text": "všechny ostatní verze už jsou označené - jedna musí zůstat"
   }
  },
  "patterns": {
@@ -17213,6 +17357,14 @@
   "xp0417": {
    "source": "After the change you have {0} to say it works. Not confirmed, it goes back by itself.",
    "text": "Po změně máte {0} na potvrzení, že to funguje. Bez potvrzení se to samo vrátí."
+  },
+  "xp0418": {
+   "source": "deleted by Plex: {0}",
+   "text": "smazáno Plexem: {0}"
+  },
+  "xp0419": {
+   "source": "Plex said {0}: {1}",
+   "text": "Plex odpověděl {0}: {1}"
   }
  },
  "rich": {

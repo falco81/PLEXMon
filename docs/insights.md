@@ -12,7 +12,9 @@ The **Insights** tab (after Library integrity) shows what happens on the Plex se
 - **A sleeping disk is never woken.** Only *New files* reads the data disks, and only a disk
   plexmon knows to be awake; a file on a sleeping disk, or on one plexmon cannot tell about,
   waits for the next look. A file written less than ten minutes ago is left alone.
-- **Nothing of the library is deleted.** Duplicates only shows. The cleanup of *Plex server*
+- **Nothing of the library is deleted by itself.** A version in Duplicates goes only when a
+  person deletes that one file through Plex, or marks it and runs the script of rm lines by
+  hand (see below). The cleanup of *Plex server*
   takes only files of Plex's caches, inside Plex's own folder, older than said, never through a
   symbolic link.
 - **The two things that change Plex** - a restart and an update of plexmediaserver - are buttons
@@ -54,7 +56,26 @@ subtitle file beside the video counts.
 
 A film or an episode with more than one media item (versions), the one to keep marked by the
 highest resolution, then the highest bit rate; and films of one library with the same match
-that Plex did not merge.
+that Plex did not merge. A copy Plex made itself (Optimize, under `Plex Versions`) is shown as
+such and is never the one marked to keep while an own file is there.
+
+Each version has two buttons (2.14.5):
+
+- **Delete through Plex** - Plex deletes the file from the disk and the version from its
+  library (`DELETE /library/metadata/{id}/media/{media}`); the other versions stay. It cannot
+  be taken back, and it is asked twice. Right before it plexmon asks Plex, and refuses
+  otherwise, that:
+  - Plex allows deleting media (Plex: Settings → Library → *Allow media deletion*),
+  - another version of the item is there and readable (`checkFiles=1`) - the last version of
+    an item is never deleted here,
+  - the version is still the file shown, and nobody is watching the item.
+  The disk of the file wakes up. Each deletion is an event: who, what, how much.
+- **Mark to delete** - only remembered by plexmon (`insights/dup_marks.json`); nothing is
+  touched. The marked files are listed at the top of Duplicates, and *Show the script* gives
+  them as `rm -v -- 'path'` lines, each path quoted whole, to check and paste into a root shell
+  on the server by hand. Every version of an item cannot be marked: one stays. After deleting,
+  let Plex scan the library and empty its trash; the next look through drops the marks of files
+  that are gone.
 
 ## New files
 

@@ -58,7 +58,7 @@ from urllib.parse import parse_qs, urlparse
 
 import sqlite3
 
-__version__ = '2.14.4'
+__version__ = '2.14.5'
 # The oldest version this one may go back to (as otp's DOWNGRADE_FLOOR).
 DOWNGRADE_FLOOR = '2.0.0'
 
@@ -10547,6 +10547,15 @@ def _insights_do(h):
             part = str(b.get('part') or '')
             st.db.run('DELETE FROM filecheck WHERE part = ?', (part,))
             return {'message': 'it is read again at the next look'}
+        if act == 'dup-mark':
+            return NX.dup_mark(st, by, b.get('md'), b.get('media'), bool(b.get('on')))
+        if act == 'dup-unmark-all':
+            NX.jwrite('dup_marks.json', [])
+            return {'dup_marks': [], 'message': 'no file is marked any more'}
+        if act == 'dup-script':
+            return {'script': NX.dup_script()}
+        if act == 'dup-delete':
+            return NX.dup_delete(st, by, b.get('md'), b.get('media'), str(b.get('file') or ''))
         if act == 'sizes':
             NX.job_start('sizes', 'the size of Plex\'s folders', by, lambda: NX.plex_sizes(st, by))
             return {'message': 'Plex\'s folders are measured', 'job': NX.job_view()}

@@ -4,6 +4,19 @@ Every version is a package in `release/` (the newest ten), signed with the
 release key; Settings → Upgrades offers a newer one by itself. The entries are
 read by Settings → Upgrades (*What changed*), so each starts `## X.Y.Z`.
 
+## 2.14.5 - 2026-12-27
+
+- **Insights → Duplicates: a version can be deleted.** Two ways, for each version:
+  - *Delete through Plex* - Plex deletes the file and the version, the others stay. Asked twice;
+    refused unless Plex allows deleting media, another version of the item is there and
+    readable just then, the version is the file shown and nobody is watching it. The last
+    version of an item is never deleted. Each deletion is an event.
+  - *Mark to delete* - only remembered here; the marked files become a script of `rm` lines
+    (each path quoted whole) to copy and run by hand. One version of each item always stays
+    unmarked.
+- A copy Plex made itself (Optimize, under `Plex Versions`) is labelled so and is no longer
+  picked as the version to keep while an own file is there.
+
 ## 2.14.4 - 2026-12-23
 
 - **Settings → Network → the bond: the chart of each card no longer draws over its own words** -

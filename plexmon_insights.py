@@ -622,11 +622,15 @@ def analyse(store, by):
                          'height': int(it.get('height') or 0), 'codec': it.get('video_codec') or '',
                          'audio': it.get('audio_codec') or '', 'bitrate': int(it.get('bitrate') or 0),
                          'bytes': int(it.get('size') or it.get('psize') or 0),
-                         'file': (it.get('files') or [''])[0]})
-        best = max(range(len(vers)), key=lambda i: (vers[i]['height'], vers[i]['bitrate']))
+                         'file': (it.get('files') or [''])[0], 'id': it['id'],
+                         'optimized': any('/Plex Versions/' in (f or '') for f in it.get('files') or [])})
+        # a copy Plex made itself (Optimize, under "Plex Versions") is never the one to keep
+        # while an own file is there (2.14.5)
+        best = max(range(len(vers)), key=lambda i: (not vers[i]['optimized'], vers[i]['height'],
+                                                    vers[i]['bitrate']))
         for i, v in enumerate(vers):
             v['keep'] = i == best
-        dups.append(dict(n, versions=vers, spare=sum(v['bytes'] for v in vers if not v['keep'])))
+        dups.append(dict(n, md=mid, versions=vers, spare=sum(v['bytes'] for v in vers if not v['keep'])))
     by_guid = defaultdict(list)
     for r in md.values():
         if r[1] == 1 and r[6] and not str(r[6]).startswith('local://'):
@@ -639,6 +643,12 @@ def analyse(store, by):
                                                               or 0) for it in per_md.get(i, [])),
                  'file': ((per_md.get(i) or [{}])[0].get('files') or [''])[0]} for i in ids]})
     dups.sort(key=lambda x: -x['spare'])
+    # a file marked to delete that is no longer a spare version (deleted by hand, merged) is
+    # dropped from the marks
+    seen = {v['file'] for d in dups for v in d['versions']}
+    marks = jread('dup_marks.json') or []
+    if marks and [m for m in marks if m.get('file') not in seen]:
+        jwrite('dup_marks.json', [m for m in marks if m.get('file') in seen])
     out = {'at': time.time(), 'by': by, 'took': round(time.time() - t0, 1), 'db_bytes': size,
            'sections': list(secs.values()), 'items': len(items),
            'risk': {'video': dict(risk['video']), 'uhd': risk['uhd'], 'bitrate': risk['bitrate'],
@@ -658,6 +668,142 @@ def analyse(store, by):
              who=by)
     says('done', 5, 5)
     return {'items': len(items)}
+
+
+def _gb(n):
+    for u in ('B', 'kB', 'MB', 'GB', 'TB'):
+        if n < 1024 or u == 'TB':
+            return ('%d %s' if u == 'B' else '%.1f %s') % (n, u)
+        n /= 1024.0                                     # as the pages count
+
+
+def dup_marks():
+    return jread('dup_marks.json') or []
+
+
+def dup_mark(store, by, md_id, media_id, on):
+    """Mark a version to delete by hand - only remembered here, nothing on a disk or in Plex
+    is touched. The marks become a script of rm lines to copy (2.14.5). The last version of an
+    item not marked cannot be marked: one version always stays."""
+    md_id, media_id = int(md_id), int(media_id)
+    marks = dup_marks()
+    marks = [m for m in marks if m.get('media') != media_id]
+    if on:
+        d = [x for x in (jread('library.json') or {}).get('dups') or [] if x.get('md') == md_id]
+        if not d:
+            raise ValueError('the item is not among the duplicates any more - look the library '
+                             'through again')
+        d = d[0]
+        v = [x for x in d['versions'] if x.get('id') == media_id]
+        if not v:
+            raise ValueError('that version is not there any more - look the library through again')
+        marked = {m['media'] for m in marks if m.get('md') == md_id} | {media_id}
+        if not [x for x in d['versions'] if x.get('id') not in marked]:
+            raise ValueError('every other version of it is marked already - one has to stay')
+        title = d['show'] + ' · S%02dE%02d · ' % (int(d.get('s') or 0), int(d.get('e') or 0)) + \
+            d['title'] if d.get('show') else d['title']
+        marks.append({'md': md_id, 'media': media_id, 'file': v[0]['file'], 'bytes': v[0]['bytes'],
+                      'title': title, 'at': time.time(), 'by': by})
+    jwrite('dup_marks.json', marks)
+    return {'dup_marks': marks}
+
+
+def dup_script(marks=None):
+    """The marked files as rm lines to copy into a shell - each path quoted whole."""
+    import shlex
+    marks = dup_marks() if marks is None else marks
+    if not marks:
+        return ''
+    out = ['# plexmon: the versions marked to delete - %d file(s), %s' % (
+        len(marks), _gb(sum(int(m.get('bytes') or 0) for m in marks))),
+        '# Check each path, then paste into a root shell on the server. Afterwards let Plex',
+        '# scan the library and empty its trash (Plex → library → ... → Empty Trash),',
+        '# or look the library through again in plexmon.', '']
+    for m in marks:
+        out.append('# ' + str(m.get('title') or '').replace('\n', ' ')[:150])
+        out.append('rm -v -- ' + shlex.quote(m['file']))
+    return '\n'.join(out) + '\n'
+
+
+def dup_delete(store, by, md_id, media_id, file_seen):
+    """One version of a film or an episode deleted - by Plex itself (DELETE
+    /library/metadata/{id}/media/{media}): Plex removes the file from the disk and the version
+    from its database, the other versions stay. Asked by a person for this one file (2.14.5).
+    It is refused unless, asked of Plex this moment:
+      - Plex allows deleting media (Settings → Library → Allow media deletion),
+      - the item has another version still, each file of it there and readable,
+      - this version is the file the person saw, and the item is not being played."""
+    md_id, media_id = int(md_id), int(media_id)
+    allow = IX.plex_allows_deletion()
+    if allow is False:
+        raise ValueError('Plex does not allow deleting media - turn on Settings → Library → '
+                         '"Allow media deletion" in Plex, then try again')
+    if allow is None:
+        raise ValueError('Plex did not say whether it allows deleting media - nothing deleted')
+    try:
+        meta = (PX.mc(PX.get('/library/metadata/%d' % md_id, {'checkFiles': 1},
+                             timeout=90)).get('Metadata') or [None])[0]
+    except PX.PlexError as e:
+        raise ValueError('Plex did not answer about the item: %s - nothing deleted' % e)
+    if not meta:
+        raise ValueError('Plex does not know the item any more - look the library through again')
+    media = meta.get('Media') or []
+    this = [m for m in media if int(m.get('id') or 0) == media_id]
+    if not this:
+        raise ValueError('that version is not in Plex any more - look the library through again')
+    files = [p.get('file') or '' for p in this[0].get('Part') or []]
+    if file_seen and file_seen not in files:
+        raise ValueError('the version is not the file shown any more - look the library through '
+                         'again')
+
+    def whole(m):
+        parts = m.get('Part') or []
+        return bool(parts) and all(str(p.get('exists', '1')) in ('1', 'True', 'true') and
+                                   str(p.get('accessible', '1')) in ('1', 'True', 'true')
+                                   for p in parts)
+    others = [m for m in media if int(m.get('id') or 0) != media_id]
+    if not others:
+        raise ValueError('it is the only version of the item - it is not deleted here')
+    if not [m for m in others if whole(m)]:
+        raise ValueError('no other version of the item is there and readable just now - '
+                         'nothing deleted')
+    try:
+        for x in PX.mc(PX.get('/status/sessions')).get('Metadata') or []:
+            if str(x.get('ratingKey')) == str(md_id):
+                raise ValueError('the item is being played just now - try when it is over')
+    except PX.PlexError:
+        pass
+    size = sum(int(p.get('size') or 0) for p in this[0].get('Part') or [])
+    st, text = PX.raw('DELETE', '/library/metadata/%d/media/%d' % (md_id, media_id), timeout=120)
+    if st >= 400:
+        raise ValueError('Plex said %s: %s' % (st, (text or '').strip()[:200] or 'refused'))
+    title = meta.get('title') or '?'
+    if meta.get('grandparentTitle'):
+        title = '%s · S%02dE%02d · %s' % (meta['grandparentTitle'], int(meta.get('parentIndex') or 0),
+                                         int(meta.get('index') or 0), title)
+    ev(store, 'plex', '%s deleted a version of %s through Plex: %s (%s)' % (
+        by, title, ', '.join(files), _gb(size)), 'warn', who=by)
+    # the list shown loses it at once - no new look through needed; a mark of it goes too
+    marks = dup_marks()
+    if [m for m in marks if m.get('media') == media_id]:
+        jwrite('dup_marks.json', [m for m in marks if m.get('media') != media_id])
+    lib = jread('library.json')
+    if lib:
+        keep = []
+        for d in lib.get('dups') or []:
+            if d.get('md') == md_id:
+                d['versions'] = [v for v in d['versions'] if v.get('id') != media_id]
+                if len(d['versions']) < 2:
+                    lib['dup_count'] = max(0, int(lib.get('dup_count') or 1) - 1)
+                    lib['dup_spare'] = max(0, int(lib.get('dup_spare') or 0) - int(d.get('spare') or 0))
+                    continue
+                old = d.get('spare') or 0
+                d['spare'] = sum(v['bytes'] for v in d['versions'] if not v.get('keep'))
+                lib['dup_spare'] = max(0, int(lib.get('dup_spare') or 0) - (old - d['spare']))
+            keep.append(d)
+        lib['dups'] = keep
+        jwrite('library.json', lib)
+    return {'message': 'deleted by Plex: %s' % ', '.join(files), 'bytes': size}
 
 
 # ---------------------------------------------------------------------------
@@ -1724,7 +1870,7 @@ def _safe(fn, store):
 
 
 def view(store):
-    return {'job': job_view(), 'library': jread('library.json'),
+    return {'job': job_view(), 'library': jread('library.json'), 'dup_marks': dup_marks(),
             'episodes': jread('episodes.json'), 'now': time.time(),
             'tvmaze': bool(int(cfg('plex_tvmaze', 1) or 0)),
             'langs': {'subs': cfg('ins_sub_langs', ''), 'audio': cfg('ins_audio_langs', '')},
