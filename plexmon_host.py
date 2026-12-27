@@ -991,9 +991,18 @@ def sqlite_copy(src, dst, readonly=True):
     uri = 'file:%s?mode=ro' % src.replace('?', '%3f').replace('#', '%23') if readonly else src
     s = sqlite3.connect(uri, uri=readonly, timeout=60)
     try:
+        # In WAL mode (Plex's database is) the copy is taken in one step, inside one read
+        # transaction: a consistent snapshot while the writer goes on, never blocked. Copied
+        # piece by piece, SQLite starts the copy again each time the writer writes between two
+        # pieces - while Plex scans a library that is all the time, and the copy never ended
+        # (2.14.7).
+        try:
+            wal = str(s.execute('PRAGMA journal_mode').fetchone()[0]).lower() == 'wal'
+        except sqlite3.Error:
+            wal = False
         d = sqlite3.connect(dst)
         try:
-            s.backup(d, pages=4096, sleep=0.02)
+            s.backup(d, pages=-1 if wal else 4096, sleep=0.02)
         finally:
             d.close()
     finally:

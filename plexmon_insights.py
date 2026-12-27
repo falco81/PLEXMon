@@ -611,7 +611,7 @@ def analyse(store, by):
     per_md = defaultdict(list)
     for it in items.values():
         per_md[it['md']].append(it)
-    dups = []
+    dups, mixed = [], []
     for mid, its in per_md.items():
         if len(its) < 2:
             continue
@@ -630,6 +630,12 @@ def analyse(store, by):
                                                     vers[i]['bitrate']))
         for i, v in enumerate(vers):
             v['keep'] = i == best
+        sigs = {content_sig(v['file']) for v in vers}
+        if len(sigs) > 1:
+            # not one thing twice: different files (episodes, parts) in one item - Plex matched
+            # them wrongly. Nothing of it is offered to delete (2.14.7)
+            mixed.append(dict(n, md=mid, versions=vers))
+            continue
         dups.append(dict(n, md=mid, versions=vers, spare=sum(v['bytes'] for v in vers if not v['keep'])))
     by_guid = defaultdict(list)
     for r in md.values():
@@ -660,7 +666,8 @@ def analyse(store, by):
                      'shows': shows[:ROW_CAP], 'movies_missing': movies_miss,
                      'episodes': {'n': sum(s['n'] for s in shows), 'subs': sum(s['subs'] for s in shows),
                                   'audio': sum(s['audio'] for s in shows)}},
-           'dups': dups[:ROW_CAP], 'twins': twins[:ROW_CAP],
+           'dups': dups[:ROW_CAP], 'twins': twins[:ROW_CAP], 'mixed': mixed[:ROW_CAP],
+           'mixed_count': len(mixed),
            'dup_spare': sum(d['spare'] for d in dups), 'dup_count': len(dups)}
     jwrite('library.json', out)
     ev(store, 'plex', '%s looked through the files of the library: %d files, %d likely to be '
@@ -668,6 +675,20 @@ def analyse(store, by):
              who=by)
     says('done', 5, 5)
     return {'items': len(items)}
+
+
+_NOT_CONTENT = re.compile(r'(?<![a-z0-9])(\d{3,4}p|[248]k|uhd|[xh]\.?26[45]|hevc|avc|\d{1,2} ?bit|'
+                          r'(dd|ddp|eac|aac|ac|dts|truehd|atmos|flac|opus)?\d\.\d|hdr10\+?|'
+                          r'mp4|mkv|avi|m4v|ts)(?![a-z0-9])')
+
+
+def content_sig(path):
+    """The numbers in a file's name that tell its content - an episode, a part - without the
+    resolution, codec or sound in it. Two versions of one thing have the same; different
+    episodes Plex put into one item (a wrong match) do not (2.14.7)."""
+    base = os.path.splitext(os.path.basename(path or ''))[0].lower()
+    base = _NOT_CONTENT.sub(' ', base)
+    return tuple(int(n) for n in re.findall(r'\d+', base))
 
 
 def _gb(n):
@@ -699,6 +720,9 @@ def dup_mark(store, by, md_id, media_id, on):
             raise ValueError('that version is not there any more - look the library through again')
         if v[0].get('optimized') or '/Plex Versions/' in (v[0].get('file') or ''):
             raise ValueError(OPTIMIZED_WORDS)
+        if not [x for x in d['versions'] if x.get('id') != media_id
+                and content_sig(x.get('file')) == content_sig(v[0]['file'])]:
+            raise ValueError(MIXED_WORDS)
         marked = {m['media'] for m in marks if m.get('md') == md_id} | {media_id}
         if not [x for x in d['versions'] if x.get('id') not in marked and not x.get('optimized')]:
             raise ValueError('every other version of it is marked already - one has to stay (a '
@@ -795,6 +819,9 @@ def plex_may_delete(path):
     return True, ''
 
 
+MIXED_WORDS = ('the other versions of this item are different files - other episodes or parts by '
+               'the numbers in their names - not this one twice: Plex matched them to one item '
+               'wrongly. Nothing deleted. Split the item in Plex (Split apart) or fix its match')
 OPTIMIZED_WORDS = ('a copy Plex made itself (Optimize) is not deleted here: remove it in Plex - Settings → Manage → Optimized Versions. Deleted by hand, Plex would only make it again')
 
 
@@ -856,6 +883,10 @@ def dup_delete_(store, by, md_id, media_id, file_seen):
         raise ValueError('it is the only version of the item - it is not deleted here')
     def own(m):
         return not [p for p in m.get('Part') or [] if '/Plex Versions/' in (p.get('file') or '')]
+    mine = content_sig(files[0] if files else file_seen)
+    if not [m for m in others if own(m) and [p for p in m.get('Part') or []
+                                             if content_sig(p.get('file')) == mine]]:
+        raise ValueError(MIXED_WORDS)
     if not [m for m in others if whole(m) and own(m)]:
         raise ValueError('no other version of the item is there and readable just now - '
                          'nothing deleted (a copy Plex made by Optimize does not count)')

@@ -4,6 +4,20 @@ Every version is a package in `release/` (the newest ten), signed with the
 release key; Settings → Upgrades offers a newer one by itself. The entries are
 read by Settings → Upgrades (*What changed*), so each starts `## X.Y.Z`.
 
+## 2.14.7 - 2026-12-27
+
+- **Insights → Duplicates: different episodes in one item are not duplicates.** When the
+  versions of one item have different numbers in their file names (other episodes or parts -
+  Plex matched them to one item wrongly, as a whole season to one episode), the item is shown
+  under *Different files in one item*, with no button to delete or mark; the daemon refuses
+  both too, asked of Plex at the moment. A version is deleted or marked only when another one
+  has the same numbers in its name. Split the item in Plex, then look the library through again.
+- **The copy of Plex's database no longer runs forever while Plex scans.** It was taken piece
+  by piece, and SQLite starts such a copy again each time the database is written between two
+  pieces - while Plex scans a library, all the time. In WAL mode (Plex's database is) it is now
+  taken in one step inside one read transaction: a consistent snapshot, Plex writing on,
+  never blocked. Library integrity, Insights and the backups all use it.
+
 ## 2.14.6 - 2026-12-27
 
 - **Insights → Duplicates: Delete through Plex tells the truth.** Plex answers yes to a delete

@@ -76,6 +76,12 @@ Each version has two buttons (2.14.5):
   left it. The disk of the file wakes up. Each deletion is an event: who, what, how much. The
   list loses the version at once, in place: what was under it moves up, nothing else moves.
 
+Versions of one item whose file names carry different numbers - another episode, another part
+(resolution, codec and sound left out of the names first) - are not duplicates but a wrong match
+in Plex, as a whole season matched to one episode. They are listed under *Different files in one
+item* with no button, and the daemon refuses to delete or mark one: a version goes only when
+another version has the same numbers in its name. Split the item in Plex, then look again.
+
 A copy Plex made itself (Optimize) has neither button: it is removed in Plex (Settings → Manage
 → Optimized Versions) - deleted by hand, Plex would make it again. Every delete, refusal, mark
 and script shown is written to plexmon's log as `insights: …`.

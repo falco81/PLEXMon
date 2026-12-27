@@ -1083,15 +1083,32 @@ function nxLibHero(title, lede) {
 }
 
 /* ---- Duplicates ------------------------------------------------------------------- */
+/* The numbers in a file's name that tell its content (an episode, a part) - as the daemon
+   works them out: different numbers in the versions of one item mean different files Plex
+   matched to it wrongly, not one thing twice (2.14.7). */
+var NX_NOT_CONTENT = /(^|[^a-z0-9])(\d{3,4}p|[248]k|uhd|[xh]\.?26[45]|hevc|avc|\d{1,2} ?bit|(dd|ddp|eac|aac|ac|dts|truehd|atmos|flac|opus)?\d\.\d|hdr10\+?|mp4|mkv|avi|m4v|ts)(?![a-z0-9])/g;
+function nxSig(path) {
+  var b = String(path || '').split('/').pop().toLowerCase().replace(/\.[a-z0-9]{2,4}$/, '');
+  for (var i = 0; i < 3; i++) b = b.replace(NX_NOT_CONTENT, '$1 ');
+  return (b.match(/\d+/g) || []).map(function (n) { return String(+n); }).join(',');
+}
+function nxMixed(d) {
+  var seen = {};
+  d.versions.forEach(function (v) { seen[nxSig(v.file)] = 1; });
+  return Object.keys(seen).length > 1;
+}
 function nxDups(body) {
   var lib = NX.d && NX.d.library;
   body.appendChild(nxLibHero('The same thing more than once', 'A film or an episode in more than one version, and a film twice in one library on the same match. The version worth keeping is marked: the highest resolution, then the highest bit rate. A version not wanted can be deleted by Plex at once, or marked here and deleted by hand with a script of rm lines.'));
   if (!lib) { body.appendChild(nxEmpty('copy', 'Not looked through yet', '')); return; }
-  var dups = lib.dups || [], twins = lib.twins || [];
+  var all = lib.dups || [], twins = lib.twins || [];
+  var dups = all.filter(function (d) { return !nxMixed(d); });
+  var mixed = (lib.mixed || []).concat(all.filter(nxMixed));
   body.appendChild(nxTiles([
     {cls: dups.length ? 'warn' : 'ok', icon: 'copy', value: num(dups.length), label: 'In more than one version', zero: !dups.length},
     {cls: 'violet', icon: 'db', value: bytes(lib.dup_spare || 0), label: 'Taken by the other versions', zero: !lib.dup_spare},
-    {cls: twins.length ? 'warn' : 'ok', icon: 'film', value: num(twins.length), label: 'Films twice on one match', zero: !twins.length}
+    {cls: twins.length ? 'warn' : 'ok', icon: 'film', value: num(twins.length), label: 'Films twice on one match', zero: !twins.length},
+    {cls: mixed.length ? 'crit' : 'ok', icon: 'info', value: num(mixed.length), label: 'Different files in one item', zero: !mixed.length}
   ]));
   if (!dups.length && !twins.length) {
     var ok = el('div', 'card full ix-allgood');
@@ -1104,6 +1121,21 @@ function nxDups(body) {
     return;
   }
   body.appendChild(nxMarksCard());
+  if (mixed.length) {
+    var cm = nxCard('Different files in one item', 'info');
+    cm.classList.add('nx-mixed');
+    cm.appendChild(el('p', 'muted small', 'Not duplicates: the files of one item have different numbers in their names - other episodes or parts that Plex matched to it wrongly. Nothing here is offered to delete. Split the item in Plex (… → Split apart) or fix its match, then look the library through again.'));
+    nxPaged(cm, 'mixed', mixed, function (d) {
+      var x = el('div', 'nx-row');
+      x.appendChild(nxIcon(d.kind === 'episode' ? 'tv' : 'film', 16));
+      var b = el('div', 'nx-row-b');
+      b.appendChild(noI18n(el('b', '', d.show ? d.show + ' · ' + nxSE(d.s, d.e) + ' · ' + d.title : d.title)));
+      d.versions.forEach(function (v) { b.appendChild(noI18n(el('span', 'mono ix-file muted', v.file + (v.bytes ? '  ·  ' + bytes(v.bytes) : '')))); });
+      x.appendChild(b);
+      return x;
+    }, {per: 10, placeholder: 'Find…', text: function (d) { return d.show + ' ' + d.title; }});
+    body.appendChild(cm);
+  }
   if (dups.length) {
     var c1 = nxCard('In more than one version', 'copy');
     nxPaged(c1, 'dups', dups, function (d) {

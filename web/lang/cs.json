@@ -14175,6 +14175,18 @@
   "xs2292": {
    "source": "every other version of it is marked already - one has to stay (a copy Plex made by Optimize does not count)",
    "text": "všechny ostatní verze už jsou označené - jedna musí zůstat (kopie z Optimalizace se nepočítá)"
+  },
+  "xs2293": {
+   "source": "Different files in one item",
+   "text": "Různé soubory v jedné položce"
+  },
+  "xs2294": {
+   "source": "Not duplicates: the files of one item have different numbers in their names - other episodes or parts that Plex matched to it wrongly. Nothing here is offered to delete. Split the item in Plex (… → Split apart) or fix its match, then look the library through again.",
+   "text": "Nejsou to duplicity: soubory jedné položky mají v názvu různá čísla - jsou to jiné díly nebo části, které k ní Plex chybně přiřadil. Nic z toho se tu nenabízí ke smazání. Rozdělte položku v Plexu (… → Rozdělit) nebo opravte její shodu a pak knihovnu prověřte znovu."
+  },
+  "xs2295": {
+   "source": "the other versions of this item are different files - other episodes or parts by the numbers in their names - not this one twice: Plex matched them to one item wrongly. Nothing deleted. Split the item in Plex (Split apart) or fix its match",
+   "text": "ostatní verze této položky jsou jiné soubory - podle čísel v názvech jiné díly nebo části, ne tento dvakrát: Plex je chybně přiřadil k jedné položce. Nic se nesmazalo. Rozdělte položku v Plexu (Rozdělit) nebo opravte její shodu"
   }
  },
  "patterns": {
