@@ -58,7 +58,7 @@ from urllib.parse import parse_qs, urlparse
 
 import sqlite3
 
-__version__ = '2.14.5'
+__version__ = '2.14.6'
 # The oldest version this one may go back to (as otp's DOWNGRADE_FLOOR).
 DOWNGRADE_FLOOR = '2.0.0'
 
@@ -10551,6 +10551,7 @@ def _insights_do(h):
             return NX.dup_mark(st, by, b.get('md'), b.get('media'), bool(b.get('on')))
         if act == 'dup-unmark-all':
             NX.jwrite('dup_marks.json', [])
+            NX.log('%s unmarked every file marked to delete' % by)
             return {'dup_marks': [], 'message': 'no file is marked any more'}
         if act == 'dup-script':
             return {'script': NX.dup_script()}

@@ -697,14 +697,20 @@ def dup_mark(store, by, md_id, media_id, on):
         v = [x for x in d['versions'] if x.get('id') == media_id]
         if not v:
             raise ValueError('that version is not there any more - look the library through again')
+        if v[0].get('optimized') or '/Plex Versions/' in (v[0].get('file') or ''):
+            raise ValueError(OPTIMIZED_WORDS)
         marked = {m['media'] for m in marks if m.get('md') == md_id} | {media_id}
-        if not [x for x in d['versions'] if x.get('id') not in marked]:
-            raise ValueError('every other version of it is marked already - one has to stay')
+        if not [x for x in d['versions'] if x.get('id') not in marked and not x.get('optimized')]:
+            raise ValueError('every other version of it is marked already - one has to stay (a '
+                             'copy Plex made by Optimize does not count)')
         title = d['show'] + ' · S%02dE%02d · ' % (int(d.get('s') or 0), int(d.get('e') or 0)) + \
             d['title'] if d.get('show') else d['title']
         marks.append({'md': md_id, 'media': media_id, 'file': v[0]['file'], 'bytes': v[0]['bytes'],
                       'title': title, 'at': time.time(), 'by': by})
     jwrite('dup_marks.json', marks)
+    f = [m for m in marks if m.get('media') == media_id]
+    log('%s %s version %s of item %s to delete by hand%s' % (
+        by, 'marked' if on else 'unmarked', media_id, md_id, ': ' + f[0]['file'] if f else ''))
     return {'dup_marks': marks}
 
 
@@ -714,6 +720,7 @@ def dup_script(marks=None):
     marks = dup_marks() if marks is None else marks
     if not marks:
         return ''
+    log('the script to delete %d marked file(s) by hand was shown' % len(marks))
     out = ['# plexmon: the versions marked to delete - %d file(s), %s' % (
         len(marks), _gb(sum(int(m.get('bytes') or 0) for m in marks))),
         '# Check each path, then paste into a root shell on the server. Afterwards let Plex',
@@ -725,7 +732,88 @@ def dup_script(marks=None):
     return '\n'.join(out) + '\n'
 
 
+PLEX_USER = os.environ.get('PLEXMON_PLEX_USER', 'plex')
+
+
+def plex_may_delete(path):
+    """Whether Plex Media Server (it runs as the user plex) may delete this file: it needs to
+    write the folder the file is in. Plex is asked to delete only then - told to delete a file
+    it may not, it answers yes and the file stays (2.14.6). (True, '') or (False, why);
+    (None, why) when it cannot be told here (no user plex)."""
+    import pwd
+    import stat as st_
+    folder = os.path.dirname(path) or '/'
+    try:
+        pw = pwd.getpwnam(PLEX_USER)
+    except KeyError:
+        return None, 'there is no user %s here' % PLEX_USER
+    try:
+        fs = os.stat(folder)
+        vfs = os.statvfs(folder)
+    except OSError as e:
+        return False, '%s cannot be read: %s' % (folder, e.strerror or e)
+    if vfs.f_flag & getattr(os, 'ST_RDONLY', 1):
+        return False, 'the disk of %s is mounted read-only' % folder
+
+    def who(uid, gid):
+        try:
+            u = pwd.getpwuid(uid).pw_name
+        except KeyError:
+            u = str(uid)
+        try:
+            import grp
+            g = grp.getgrgid(gid).gr_name
+        except (KeyError, ImportError):
+            g = str(gid)
+        return u, g
+    u, g = who(fs.st_uid, fs.st_gid)
+    why = '%s belongs to %s:%s, %s - the user %s may not write it' % (
+        folder, u, g, st_.filemode(fs.st_mode), PLEX_USER)
+    # asked as the user plex itself (ACLs too) where runuser is there
+    if os.path.exists('/usr/sbin/runuser') and os.geteuid() == 0:
+        try:
+            r = subprocess.run(['/usr/sbin/runuser', '-u', PLEX_USER, '--', 'test', '-w', folder],
+                               timeout=60, capture_output=True)
+            ok = r.returncode == 0
+        except (OSError, subprocess.SubprocessError):
+            ok = None
+    else:
+        ok = None
+    if ok is None:
+        groups = os.getgrouplist(PLEX_USER, pw.pw_gid)
+        m = fs.st_mode
+        ok = bool((fs.st_uid == pw.pw_uid and m & 0o200) or (fs.st_gid in groups and m & 0o020)
+                  or m & 0o002)
+    if not ok:
+        return False, why
+    if fs.st_mode & st_.S_ISVTX:                       # sticky: only the owner of the file
+        try:
+            if os.stat(path).st_uid not in (pw.pw_uid, fs.st_uid):
+                return False, '%s is sticky and the file is not the user %s\'s' % (folder, PLEX_USER)
+        except OSError:
+            pass
+    return True, ''
+
+
+OPTIMIZED_WORDS = ('a copy Plex made itself (Optimize) is not deleted here: remove it in Plex - Settings → Manage → Optimized Versions. Deleted by hand, Plex would only make it again')
+
+
 def dup_delete(store, by, md_id, media_id, file_seen):
+    """dup_delete_, written down in plexmon's log whatever comes of it (2.14.6)."""
+    log('%s asks Plex to delete version %s of item %s: %s' % (by, media_id, md_id, file_seen))
+    try:
+        out = dup_delete_(store, by, md_id, media_id, file_seen)
+    except ValueError as e:
+        log('not deleted (%s): %s' % (file_seen, e), 'warn')
+        raise
+    except Exception as e:                              # noqa: BLE001
+        log('not deleted (%s): %s' % (file_seen, e), 'error')
+        raise
+    log('deleted by Plex: %s' % file_seen)
+    return out
+
+
+def dup_delete_(store, by, md_id, media_id, file_seen):
     """One version of a film or an episode deleted - by Plex itself (DELETE
     /library/metadata/{id}/media/{media}): Plex removes the file from the disk and the version
     from its database, the other versions stay. Asked by a person for this one file (2.14.5).
@@ -752,6 +840,8 @@ def dup_delete(store, by, md_id, media_id, file_seen):
     if not this:
         raise ValueError('that version is not in Plex any more - look the library through again')
     files = [p.get('file') or '' for p in this[0].get('Part') or []]
+    if [f for f in files + [file_seen] if '/Plex Versions/' in (f or '')]:
+        raise ValueError(OPTIMIZED_WORDS)
     if file_seen and file_seen not in files:
         raise ValueError('the version is not the file shown any more - look the library through '
                          'again')
@@ -764,9 +854,11 @@ def dup_delete(store, by, md_id, media_id, file_seen):
     others = [m for m in media if int(m.get('id') or 0) != media_id]
     if not others:
         raise ValueError('it is the only version of the item - it is not deleted here')
-    if not [m for m in others if whole(m)]:
+    def own(m):
+        return not [p for p in m.get('Part') or [] if '/Plex Versions/' in (p.get('file') or '')]
+    if not [m for m in others if whole(m) and own(m)]:
         raise ValueError('no other version of the item is there and readable just now - '
-                         'nothing deleted')
+                         'nothing deleted (a copy Plex made by Optimize does not count)')
     try:
         for x in PX.mc(PX.get('/status/sessions')).get('Metadata') or []:
             if str(x.get('ratingKey')) == str(md_id):
@@ -774,9 +866,33 @@ def dup_delete(store, by, md_id, media_id, file_seen):
     except PX.PlexError:
         pass
     size = sum(int(p.get('size') or 0) for p in this[0].get('Part') or [])
+    for f in files:
+        ok, why = plex_may_delete(f)
+        if ok is False:
+            raise ValueError('Plex could not delete it - %s. Nothing deleted. Give the user %s '
+                             'the right to write the folder, or mark the file and delete it by '
+                             'hand with the script' % (why, PLEX_USER))
     st, text = PX.raw('DELETE', '/library/metadata/%d/media/%d' % (md_id, media_id), timeout=120)
     if st >= 400:
-        raise ValueError('Plex said %s: %s' % (st, (text or '').strip()[:200] or 'refused'))
+        log('Plex answered DELETE /library/metadata/%d/media/%d with %s: %s' % (
+            md_id, media_id, st, re.sub(r'<[^>]+>', ' ', text or '').strip()[:200]), 'warn')
+        if st == 400:
+            raise ValueError('Plex refused it (400 Bad Request) - Plex answers so when it may '
+                             'not delete the file: media deletion not allowed, or the user %s '
+                             'may not write the folder. Nothing deleted. Mark the file and delete '
+                             'it by hand with the script instead' % PLEX_USER)
+        raise ValueError('Plex said %s: %s' % (st, re.sub(r'<[^>]+>', ' ', text or '').strip()[:200]
+                                               or 'refused'))
+    # Plex answers yes even when it could not delete the file: looked at, not believed
+    time.sleep(1.5)
+    left = [f for f in files if f and os.path.exists(f)]
+    if left:
+        ev(store, 'plex', '%s asked Plex to delete %s - Plex said yes, the file is still there' % (
+            by, ', '.join(left)), 'warn', who=by)
+        raise ValueError('Plex said yes, but the file is still on the disk: %s. Plex most likely '
+                         'may not delete in that folder (the user %s needs to write it) - mark '
+                         'the file and delete it by hand with the script instead' % (
+                             ', '.join(left), PLEX_USER))
     title = meta.get('title') or '?'
     if meta.get('grandparentTitle'):
         title = '%s · S%02dE%02d · %s' % (meta['grandparentTitle'], int(meta.get('parentIndex') or 0),

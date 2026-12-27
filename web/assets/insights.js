@@ -1108,6 +1108,7 @@ function nxDups(body) {
     var c1 = nxCard('In more than one version', 'copy');
     nxPaged(c1, 'dups', dups, function (d) {
       var x = el('div', 'nx-dup');
+      x.dataset.md = d.md;
       var h = el('div', 'nx-show-h');
       h.appendChild(nxIcon(d.kind === 'episode' ? 'tv' : 'film', 16));
       h.appendChild(noI18n(el('b', '', d.show ? d.show + ' · ' + nxSE(d.s, d.e) + ' · ' + d.title : d.title)));
@@ -1128,7 +1129,10 @@ function nxDups(body) {
         c.appendChild(noI18n(el('span', 'nx-ver-s', [v.res, (v.codec || '').toUpperCase(), (v.audio || '').toUpperCase(), v.bitrate ? (v.bitrate / 1000).toFixed(1) + ' Mb/s' : '', v.bytes ? bytes(v.bytes) : ''].filter(Boolean).join(' · '))));
         if (v.optimized) c.appendChild(el('span', 'tag info nx-opt', 'a copy Plex made (Optimize)'));
         c.appendChild(noI18n(el('span', 'mono ix-file muted', v.file)));
-        if (v.id != null && d.md != null) c.appendChild(nxDupActs(d, v));
+        if (v.optimized) {
+          /* Plex's own copy is removed in Plex: deleted by hand, Plex makes it again (2.14.6) */
+          c.appendChild(el('span', 'nx-ver-note muted small', 'Remove it in Plex: Settings → Manage → Optimized Versions. Deleted by hand, Plex would only make it again.'));
+        } else if (v.id != null && d.md != null) c.appendChild(nxDupActs(d, v));
         vs.appendChild(c);
       });
       x.appendChild(vs);
@@ -1163,9 +1167,10 @@ function nxDupActs(d, v) {
   explain(mk, 'Only remembered here - nothing is deleted. The marked files become a script of rm lines to copy at the top of this page.');
   mk.onclick = function () {
     busy(mk, true);
+    var at = nxDupAt(d.md);
     api('insights', {action: 'dup-mark', md: d.md, media: v.id, on: on ? 0 : 1}).then(function (x) {
       NX.d.dup_marks = x.dup_marks || [];
-      nxDrawBody();
+      nxDupRedraw(at);
     }).catch(function (e) { busy(mk, false); oops(e); });
   };
   row.appendChild(mk);
@@ -1193,12 +1198,53 @@ function nxDupDelete(d, v) {
   }, [
     {words: 'No, leave it', close: true},
     {words: 'Delete the file', cls: 'danger', icon: 'trash', close: true, go: function () {
+      /* Gone at once, in place (2.14.6): the version - or the whole item, with one version
+         left - leaves the list without a new look through, and what was under it moves up
+         into its place; nothing else on the page moves. */
+      var at = nxDupAt(d.md, true);
       api('insights', {action: 'dup-delete', md: d.md, media: v.id, file: v.file}).then(function (x) {
         toast(x.message, 'good');
-        nxLoad();
+        var lib = NX.d.library;
+        var still = d.versions.filter(function (y) { return y.id !== v.id; });
+        if (still.length < 2) {
+          lib.dups = lib.dups.filter(function (y) { return y.md !== d.md; });
+          lib.dup_count = Math.max(0, (lib.dup_count || 1) - 1);
+          lib.dup_spare = Math.max(0, (lib.dup_spare || 0) - (d.spare || 0));
+        } else {
+          var was = d.spare || 0;
+          d.versions = still;
+          d.spare = still.reduce(function (a, y) { return a + (y.keep ? 0 : y.bytes || 0); }, 0);
+          lib.dup_spare = Math.max(0, (lib.dup_spare || 0) - (was - d.spare));
+          at.md = d.md;
+        }
+        NX.d.dup_marks = (NX.d.dup_marks || []).filter(function (m) { return m.media !== v.id; });
+        nxDupRedraw(at);
+        nxPills();
       }).catch(oops);
     }}
   ], 'medium');
+}
+/* Where an item of the list is on the screen, to keep it - or, when it goes, the one under it
+   - right there after the list is drawn again. */
+function nxDupAt(md, going) {
+  var x = document.querySelector('.nx-dup[data-md="' + md + '"]');
+  if (!x) return {};
+  var y = x.getBoundingClientRect().top;
+  if (!going) return {md: md, y: y};
+  var nx = x.nextElementSibling, pv = x.previousElementSibling;
+  if (nx && nx.dataset.md) return {md: +nx.dataset.md, y: y};
+  if (pv && pv.dataset.md) return {md: +pv.dataset.md, y: pv.getBoundingClientRect().top};
+  return {};
+}
+function nxDupRedraw(at) {
+  nxKeepPlace(function () { nxDrawBody(true); });
+  if (at.md == null) return;
+  var x = document.querySelector('.nx-dup[data-md="' + at.md + '"]');
+  if (!x) return;
+  var d = x.getBoundingClientRect().top - at.y;
+  if (!d) return;
+  var pn = nxScroller();
+  if (pn && pn.scrollHeight > pn.clientHeight) pn.scrollTop += d; else window.scrollBy(0, d);
 }
 function nxMarksCard() {
   var marks = NX.d && NX.d.dup_marks || [];

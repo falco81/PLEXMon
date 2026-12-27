@@ -68,8 +68,21 @@ Each version has two buttons (2.14.5):
   - Plex allows deleting media (Plex: Settings → Library → *Allow media deletion*),
   - another version of the item is there and readable (`checkFiles=1`) - the last version of
     an item is never deleted here,
-  - the version is still the file shown, and nobody is watching the item.
-  The disk of the file wakes up. Each deletion is an event: who, what, how much.
+  - the version is still the file shown, and nobody is watching the item,
+  - the user plex may write the folder of the file (asked as that user, with `runuser`), and
+    the disk is not read-only - told to delete a file it may not, Plex answers yes and the file
+    stays.
+  After it plexmon looks whether the file is really gone, and says so when Plex said yes and
+  left it. The disk of the file wakes up. Each deletion is an event: who, what, how much. The
+  list loses the version at once, in place: what was under it moves up, nothing else moves.
+
+A copy Plex made itself (Optimize) has neither button: it is removed in Plex (Settings → Manage
+→ Optimized Versions) - deleted by hand, Plex would make it again. Every delete, refusal, mark
+and script shown is written to plexmon's log as `insights: …`.
+
+Insights reads only a copy of Plex's database, never the disks; so a file deleted by hand
+stays in Duplicates until Plex scans the library and empties its trash, and the library is
+looked through again.
 - **Mark to delete** - only remembered by plexmon (`insights/dup_marks.json`); nothing is
   touched. The marked files are listed at the top of Duplicates, and *Show the script* gives
   them as `rm -v -- 'path'` lines, each path quoted whole, to check and paste into a root shell

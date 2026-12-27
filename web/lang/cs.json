@@ -14155,6 +14155,26 @@
   "xs2287": {
    "source": "every other version of it is marked already - one has to stay",
    "text": "všechny ostatní verze už jsou označené - jedna musí zůstat"
+  },
+  "xs2288": {
+   "source": "a copy Plex made itself (Optimize) is not deleted here: remove it in Plex - Settings → Manage → Optimized Versions. Deleted by hand, Plex would only make it again",
+   "text": "kopie, kterou Plex udělal sám (Optimalizovat), se tu nemaže: odeberte ji v Plexu - Nastavení → Správa → Optimalizované verze. Smazanou ručně by ji Plex jen udělal znovu"
+  },
+  "xs2289": {
+   "source": "Remove it in Plex: Settings → Manage → Optimized Versions. Deleted by hand, Plex would only make it again.",
+   "text": "Odeberte ji v Plexu: Nastavení → Správa → Optimalizované verze. Smazanou ručně by ji Plex jen udělal znovu."
+  },
+  "xs2290": {
+   "source": "Plex refused it (400 Bad Request) - Plex answers so when it does not allow deleting media just now, or for a version it does not delete this way. Nothing deleted. Mark the file and delete it by hand with the script instead",
+   "text": "Plex to odmítl (400 Bad Request) - tak odpovídá, když mazání médií právě nepovoluje, nebo u verze, kterou takto nemaže. Nic se nesmazalo. Soubor raději označte a smažte ručně skriptem"
+  },
+  "xs2291": {
+   "source": "no other version of the item is there and readable just now - nothing deleted (a copy Plex made by Optimize does not count)",
+   "text": "žádná jiná verze položky teď není dostupná a čitelná - nic se nesmazalo (kopie z Optimalizace se nepočítá)"
+  },
+  "xs2292": {
+   "source": "every other version of it is marked already - one has to stay (a copy Plex made by Optimize does not count)",
+   "text": "všechny ostatní verze už jsou označené - jedna musí zůstat (kopie z Optimalizace se nepočítá)"
   }
  },
  "patterns": {
@@ -17365,6 +17385,46 @@
   "xp0419": {
    "source": "Plex said {0}: {1}",
    "text": "Plex odpověděl {0}: {1}"
+  },
+  "xp0420": {
+   "source": "Plex could not delete it - {0}. Nothing deleted. Give the user {1} the right to write the folder, or mark the file and delete it by hand with the script",
+   "text": "Plex by to nesmazal - {0}. Nic se nesmazalo. Dejte uživateli {1} právo zápisu do složky, nebo soubor označte a smažte ručně skriptem"
+  },
+  "xp0421": {
+   "source": "{0} belongs to {1}, {2} - the user {3} may not write it",
+   "text": "{0} patří {1}, {2} - uživatel {3} do ní nesmí zapisovat"
+  },
+  "xp0422": {
+   "source": "the disk of {0} is mounted read-only",
+   "text": "disk se složkou {0} je připojený jen pro čtení"
+  },
+  "xp0423": {
+   "source": "{0} cannot be read: {1}",
+   "text": "{0} nejde přečíst: {1}"
+  },
+  "xp0424": {
+   "source": "{0} is sticky and the file is not the user {1}'s",
+   "text": "{0} má sticky bit a soubor nepatří uživateli {1}"
+  },
+  "xp0425": {
+   "source": "Plex said yes, but the file is still on the disk: {0}. Plex most likely may not delete in that folder (the user {1} needs to write it) - mark the file and delete it by hand with the script instead",
+   "text": "Plex odpověděl, že hotovo, ale soubor je pořád na disku: {0}. Plex v té složce nejspíš nesmí mazat (uživatel {1} do ní musí moct zapisovat) - soubor raději označte a smažte ručně skriptem"
+  },
+  "xp0426": {
+   "source": "{0} asked Plex to delete {1} - Plex said yes, the file is still there",
+   "text": "{0} požádal Plex o smazání {1} - Plex odpověděl, že hotovo, soubor tam ale pořád je"
+  },
+  "xp0427": {
+   "source": "{0} deleted a version of {1} through Plex: {2} ({3})",
+   "text": "{0} smazal přes Plex verzi {1}: {2} ({3})"
+  },
+  "xp0428": {
+   "source": "Plex refused it (400 Bad Request) - Plex answers so when it may not delete the file: media deletion not allowed, or the user {0} may not write the folder. Nothing deleted. Mark the file and delete it by hand with the script instead",
+   "text": "Plex to odmítl (400 Bad Request) - tak odpovídá, když soubor smazat nesmí: mazání médií není povolené, nebo uživatel {0} nesmí zapisovat do složky. Nic se nesmazalo. Soubor raději označte a smažte ručně skriptem"
+  },
+  "xp0429": {
+   "source": "Plex answered DELETE {0} with {1}: {2}",
+   "text": "Plex odpověděl na DELETE {0} kódem {1}: {2}"
   }
  },
  "rich": {

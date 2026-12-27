@@ -4,6 +4,22 @@ Every version is a package in `release/` (the newest ten), signed with the
 release key; Settings → Upgrades offers a newer one by itself. The entries are
 read by Settings → Upgrades (*What changed*), so each starts `## X.Y.Z`.
 
+## 2.14.6 - 2026-12-27
+
+- **Insights → Duplicates: Delete through Plex tells the truth.** Plex answers yes to a delete
+  even when it may not delete the file, and the file stays. Before it plexmon now asks whether
+  the user plex may write the folder of the file (as that user, `runuser … test -w`; a
+  read-only disk too) and refuses with the folder's owner and mode when not; after it, it looks
+  whether the file is really gone and says so when it is not.
+- Plex's own copies (Optimize, under `Plex Versions`) are neither deleted nor marked here - they
+  are removed in Plex (Settings → Manage → Optimized Versions), or Plex makes them again; a copy
+  of Plex's does not count as the version that stays.
+- Every delete, its refusal and why, every mark and the script shown are written to plexmon's
+  log (`insights: …`), with Plex's own answer when it refuses.
+- The deleted version - or the whole item, with one version left - leaves the list at once,
+  in place: the item under it moves up into its place and nothing else on the page moves.
+  Marking keeps the item marked where it was on the screen too.
+
 ## 2.14.5 - 2026-12-27
 
 - **Insights → Duplicates: a version can be deleted.** Two ways, for each version:
