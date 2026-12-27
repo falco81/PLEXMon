@@ -4,6 +4,18 @@ Every version is a package in `release/` (the newest ten), signed with the
 release key; Settings → Upgrades offers a newer one by itself. The entries are
 read by Settings → Upgrades (*What changed*), so each starts `## X.Y.Z`.
 
+## 2.14.9 - 2026-12-27
+
+- **Insights → Duplicates of one library.** A row of the libraries above the lists (with how
+  many duplicates each has): one chosen, every list and count of Duplicates is of that library
+  alone. The page stays where it is.
+- **A copy made by Optimize is known by Plex's own mark** (proxy type 42, in its database and
+  its API), no longer by the folder `Plex Versions` alone - a file put there by hand is an own
+  version like any other.
+- In telling different episodes from one thing twice, a year and an interlaced resolution
+  (1080i) in a name no longer count, and Plex's own copies are not compared (they are named its
+  own way) - a series with an optimized copy is no longer taken for different files.
+
 ## 2.14.8 - 2026-12-27
 
 - **Insights → Duplicates: Plex's online extras are no longer listed.** Trailers and other

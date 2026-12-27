@@ -488,7 +488,8 @@ def analyse(store, by):
                 md[r[0]] = r
             cols = [x[1] for x in c.execute('PRAGMA table_info(media_items)')]
             want = [x for x in ('width', 'height', 'bitrate', 'container', 'video_codec',
-                                'audio_codec', 'size', 'duration') if x in cols]
+                                'audio_codec', 'size', 'duration', 'proxy_type') if x in cols]
+            has_proxy = 'proxy_type' in cols
             items = {}
             for r in c.execute('SELECT id, metadata_item_id, %s FROM media_items%s' % (
                     ', '.join(want), ' WHERE deleted_at IS NULL' if 'deleted_at' in cols else '')):
@@ -626,14 +627,19 @@ def analyse(store, by):
                          'audio': it.get('audio_codec') or '', 'bitrate': int(it.get('bitrate') or 0),
                          'bytes': int(it.get('size') or it.get('psize') or 0),
                          'file': (it.get('files') or [''])[0], 'id': it['id'],
-                         'optimized': any('/Plex Versions/' in (f or '') for f in it.get('files') or [])})
+                         # Plex's own mark of a version it made by Optimize (proxy type 42) -
+                         # the folder alone tells nothing: files are put there by hand too
+                         # (2.14.9); only a Plex without the column falls back to the folder
+                         'optimized': (int(it.get('proxy_type') or 0) == 42) if has_proxy else
+                         any('/Plex Versions/' in (f or '') for f in it.get('files') or [])})
         # a copy Plex made itself (Optimize, under "Plex Versions") is never the one to keep
         # while an own file is there (2.14.5)
         best = max(range(len(vers)), key=lambda i: (not vers[i]['optimized'], vers[i]['height'],
                                                     vers[i]['bitrate']))
         for i, v in enumerate(vers):
             v['keep'] = i == best
-        sigs = {content_sig(v['file']) for v in vers}
+        # Plex's own copies are named its own way: only own files are compared (2.14.9)
+        sigs = {content_sig(v['file']) for v in vers if not v['optimized']}
         if len(sigs) > 1:
             # not one thing twice: different files (episodes, parts) in one item - Plex matched
             # them wrongly. Nothing of it is offered to delete (2.14.7)
@@ -680,7 +686,7 @@ def analyse(store, by):
     return {'items': len(items)}
 
 
-_NOT_CONTENT = re.compile(r'(?<![a-z0-9])(\d{3,4}p|[248]k|uhd|[xh]\.?26[45]|hevc|avc|\d{1,2} ?bit|'
+_NOT_CONTENT = re.compile(r'(?<![a-z0-9])(\d{3,4}[pi]|(19|20)\d\d|[248]k|uhd|[xh]\.?26[45]|hevc|avc|\d{1,2} ?bit|'
                           r'(dd|ddp|eac|aac|ac|dts|truehd|atmos|flac|opus)?\d\.\d|hdr10\+?|'
                           r'mp4|mkv|avi|m4v|ts)(?![a-z0-9])')
 
@@ -721,9 +727,9 @@ def dup_mark(store, by, md_id, media_id, on):
         v = [x for x in d['versions'] if x.get('id') == media_id]
         if not v:
             raise ValueError('that version is not there any more - look the library through again')
-        if v[0].get('optimized') or '/Plex Versions/' in (v[0].get('file') or ''):
+        if v[0].get('optimized'):
             raise ValueError(OPTIMIZED_WORDS)
-        if not [x for x in d['versions'] if x.get('id') != media_id
+        if not [x for x in d['versions'] if x.get('id') != media_id and not x.get('optimized')
                 and content_sig(x.get('file')) == content_sig(v[0]['file'])]:
             raise ValueError(MIXED_WORDS)
         marked = {m['media'] for m in marks if m.get('md') == md_id} | {media_id}
@@ -822,6 +828,11 @@ def plex_may_delete(path):
     return True, ''
 
 
+def _optimized(m):
+    """A version Plex made itself by Optimize - Plex says so: proxyType 42."""
+    return str(m.get('proxyType') or '') == '42'
+
+
 MIXED_WORDS = ('the other versions of this item are different files - other episodes or parts by '
                'the numbers in their names - not this one twice: Plex matched them to one item '
                'wrongly. Nothing deleted. Split the item in Plex (Split apart) or fix its match')
@@ -870,7 +881,7 @@ def dup_delete_(store, by, md_id, media_id, file_seen):
     if not this:
         raise ValueError('that version is not in Plex any more - look the library through again')
     files = [p.get('file') or '' for p in this[0].get('Part') or []]
-    if [f for f in files + [file_seen] if '/Plex Versions/' in (f or '')]:
+    if _optimized(this[0]):
         raise ValueError(OPTIMIZED_WORDS)
     if file_seen and file_seen not in files:
         raise ValueError('the version is not the file shown any more - look the library through '
@@ -885,7 +896,7 @@ def dup_delete_(store, by, md_id, media_id, file_seen):
     if not others:
         raise ValueError('it is the only version of the item - it is not deleted here')
     def own(m):
-        return not [p for p in m.get('Part') or [] if '/Plex Versions/' in (p.get('file') or '')]
+        return not _optimized(m)
     mine = content_sig(files[0] if files else file_seen)
     if not [m for m in others if own(m) and [p for p in m.get('Part') or []
                                              if content_sig(p.get('file')) == mine]]:

@@ -57,8 +57,9 @@ subtitle file beside the video counts.
 A film or an episode with more than one media item that is a file (versions - Plex's online
 extras, trailers in several qualities with no file, do not count), the one to keep marked by the
 highest resolution, then the highest bit rate; and films of one library with the same match
-that Plex did not merge. A copy Plex made itself (Optimize, under `Plex Versions`) is shown as
-such and is never the one marked to keep while an own file is there.
+that Plex did not merge. A copy Plex made itself (Optimize - known by Plex's own mark, proxy
+type 42, not by its folder) is shown as such and is never the one marked to keep while an own
+file is there. A row of the libraries above the lists narrows every list and count to one.
 
 Each version has two buttons (2.14.5):
 

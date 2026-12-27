@@ -1086,7 +1086,7 @@ function nxLibHero(title, lede) {
 /* The numbers in a file's name that tell its content (an episode, a part) - as the daemon
    works them out: different numbers in the versions of one item mean different files Plex
    matched to it wrongly, not one thing twice (2.14.7). */
-var NX_NOT_CONTENT = /(^|[^a-z0-9])(\d{3,4}p|[248]k|uhd|[xh]\.?26[45]|hevc|avc|\d{1,2} ?bit|(dd|ddp|eac|aac|ac|dts|truehd|atmos|flac|opus)?\d\.\d|hdr10\+?|mp4|mkv|avi|m4v|ts)(?![a-z0-9])/g;
+var NX_NOT_CONTENT = /(^|[^a-z0-9])(\d{3,4}[pi]|(19|20)\d\d|[248]k|uhd|[xh]\.?26[45]|hevc|avc|\d{1,2} ?bit|(dd|ddp|eac|aac|ac|dts|truehd|atmos|flac|opus)?\d\.\d|hdr10\+?|mp4|mkv|avi|m4v|ts)(?![a-z0-9])/g;
 function nxSig(path) {
   var b = String(path || '').split('/').pop().toLowerCase().replace(/\.[a-z0-9]{2,4}$/, '');
   for (var i = 0; i < 3; i++) b = b.replace(NX_NOT_CONTENT, '$1 ');
@@ -1094,8 +1094,30 @@ function nxSig(path) {
 }
 function nxMixed(d) {
   var seen = {};
-  d.versions.forEach(function (v) { seen[nxSig(v.file)] = 1; });
+  d.versions.forEach(function (v) { if (!v.optimized) seen[nxSig(v.file)] = 1; });
   return Object.keys(seen).length > 1;
+}
+function nxSecPick(secs, items) {
+  var row = el('div', 'nx-secpick');
+  row.appendChild(el('span', 'nx-secpick-l', 'Library'));
+  var mk = function (id, name, n) {
+    var b = el('button', 'nx-chip' + (String(NX.dsec || '') === String(id) ? ' on' : ''));
+    b.type = 'button';
+    b.appendChild(noI18n(el('span', '', name)));
+    b.appendChild(noI18n(el('span', 'nx-chip-n', num(n))));
+    b.onclick = function () {
+      if (String(NX.dsec || '') === String(id)) return;
+      NX.dsec = id;
+      NX.page.dups = 0; NX.page.mixed = 0; NX.page.twins = 0;
+      nxKeepPlace(function () { nxDrawBody(true); });
+    };
+    return b;
+  };
+  var count = function (id) { return items.filter(function (d) { return id === '' || String(d.section) === String(id); }).length; };
+  var all = mk('', txT('All'), count(''));
+  row.appendChild(all);
+  secs.forEach(function (x) { row.appendChild(mk(x.id, x.name, count(x.id))); });
+  return row;
 }
 function nxDups(body) {
   var lib = NX.d && NX.d.library;
@@ -1105,8 +1127,19 @@ function nxDups(body) {
      made before 2.14.8 */
   var all = (lib.dups || []).filter(function (d) { return d.versions.filter(function (v) { return v.file; }).length > 1; });
   var twins = lib.twins || [];
+  /* A library chosen above: every list and count here is of that library alone (2.14.9). */
+  var secs = (lib.sections || []).filter(function (x) {
+    return all.concat(lib.mixed || [], twins).some(function (d) { return String(d.section) === String(x.id); });
+  });
+  if (NX.dsec && !secs.some(function (x) { return String(x.id) === String(NX.dsec); })) NX.dsec = '';
+  if (NX.dsec) {
+    var inSec = function (d) { return String(d.section) === String(NX.dsec); };
+    all = all.filter(inSec);
+    twins = twins.filter(inSec);
+  }
+  if (secs.length > 1) body.appendChild(nxSecPick(secs, (lib.dups || []).filter(function (d) { return d.versions.filter(function (v) { return v.file; }).length > 1 && !nxMixed(d); })));
   var dups = all.filter(function (d) { return !nxMixed(d); });
-  var mixed = (lib.mixed || []).concat(all.filter(nxMixed));
+  var mixed = (lib.mixed || []).filter(function (d) { return !NX.dsec || String(d.section) === String(NX.dsec); }).concat(all.filter(nxMixed));
   body.appendChild(nxTiles([
     {cls: dups.length ? 'warn' : 'ok', icon: 'copy', value: num(dups.length), label: 'In more than one version', zero: !dups.length},
     {cls: 'violet', icon: 'db', value: bytes(lib.dup_spare || 0), label: 'Taken by the other versions', zero: !lib.dup_spare},
