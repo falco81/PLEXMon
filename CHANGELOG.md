@@ -4,6 +4,13 @@ Every version is a package in `release/` (the newest ten), signed with the
 release key; Settings → Upgrades offers a newer one by itself. The entries are
 read by Settings → Upgrades (*What changed*), so each starts `## X.Y.Z`.
 
+## 2.14.8 - 2026-12-27
+
+- **Insights → Duplicates: Plex's online extras are no longer listed.** Trailers and other
+  extras Plex streams from the internet have several versions (1080p, 720p, 405p, 270p at fixed
+  bit rates) and no file; they showed as items named "?". Only films and episodes, and only
+  versions that are files, count now - in a look through made before this version too.
+
 ## 2.14.7 - 2026-12-27
 
 - **Insights → Duplicates: different episodes in one item are not duplicates.** When the

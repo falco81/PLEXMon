@@ -1101,7 +1101,10 @@ function nxDups(body) {
   var lib = NX.d && NX.d.library;
   body.appendChild(nxLibHero('The same thing more than once', 'A film or an episode in more than one version, and a film twice in one library on the same match. The version worth keeping is marked: the highest resolution, then the highest bit rate. A version not wanted can be deleted by Plex at once, or marked here and deleted by hand with a script of rm lines.'));
   if (!lib) { body.appendChild(nxEmpty('copy', 'Not looked through yet', '')); return; }
-  var all = lib.dups || [], twins = lib.twins || [];
+  /* versions with no file (Plex's online extras) are no duplicates - also in a look through
+     made before 2.14.8 */
+  var all = (lib.dups || []).filter(function (d) { return d.versions.filter(function (v) { return v.file; }).length > 1; });
+  var twins = lib.twins || [];
   var dups = all.filter(function (d) { return !nxMixed(d); });
   var mixed = (lib.mixed || []).concat(all.filter(nxMixed));
   body.appendChild(nxTiles([

@@ -613,7 +613,10 @@ def analyse(store, by):
         per_md[it['md']].append(it)
     dups, mixed = [], []
     for mid, its in per_md.items():
-        if len(its) < 2:
+        # only films and episodes, and only versions that are files: Plex's online extras
+        # (trailers in four qualities, no file) are no duplicates (2.14.8)
+        its = [it for it in its if any(f for f in it.get('files') or [])]
+        if len(its) < 2 or mid not in md or md[mid][1] not in (1, 4):
             continue
         n = name_of(mid)
         vers = []

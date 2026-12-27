@@ -54,7 +54,8 @@ subtitle file beside the video counts.
 
 ## Duplicates
 
-A film or an episode with more than one media item (versions), the one to keep marked by the
+A film or an episode with more than one media item that is a file (versions - Plex's online
+extras, trailers in several qualities with no file, do not count), the one to keep marked by the
 highest resolution, then the highest bit rate; and films of one library with the same match
 that Plex did not merge. A copy Plex made itself (Optimize, under `Plex Versions`) is shown as
 such and is never the one marked to keep while an own file is there.
